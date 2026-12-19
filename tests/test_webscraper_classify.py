@@ -151,6 +151,18 @@ class ClassifyTests(unittest.TestCase):
         u = page(title=f"{USER} - Страница не найдена", final=f"https://example.ru/{USER}", main="")
         self.assertEqual(classify_page(u, None, "none", USER, CTRL), "not_found")
 
+    def test_bitbucket_resource_not_found_with_cookie_banner_not_found(self):
+        # Bitbucket: title 404, user page lacks the cookie banner while the
+        # control page includes it; the shared "resource not found" text is
+        # still the site's 404 page, not a profile.
+        u = page(title="404 — Bitbucket", final=f"https://bitbucket.org/{USER}/",
+                 main=f"resource not found return to the previous page or go back to your dashboard. log in")
+        banner = ("atlassian uses cookies to improve your browsing experience, perform analytics and research, "
+                  "and conduct advertising. accept all cookies to indicate that you agree to our use of cookies ")
+        c = page(title="404 — Bitbucket", final=f"https://bitbucket.org/{CTRL}/",
+                 main=banner + "resource not found return to the previous page or go back to your dashboard. log in")
+        self.assertEqual(classify_page(u, c, "none", USER, CTRL), "not_found")
+
     def test_giphy_no_gifs_found_template_not_found(self):
         # Giphy redirects an unknown username to /explore/<nick> and renders
         # "no gifs found for <nick>" with rotating trending chips.
