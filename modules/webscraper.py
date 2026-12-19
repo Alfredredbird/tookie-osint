@@ -160,7 +160,13 @@ def similarity(a, b):
 
 
 def is_blocked(page):
-    text = _normalize(page.get("title", "") + " " + main_text(page))
+    # Block walls dominate the title and the first screen. Generic phrases
+    # buried deep in a long profile/footer (e.g. "access denied" in a site
+    # footer) must not condemn a real page, so only title + first 600 chars
+    # of visible text count for the broad markers.
+    title = _normalize(page.get("title", ""))
+    lead = _normalize(main_text(page)[:600])
+    text = title + " " + lead
     if any(marker in text for marker in BLOCKED_MARKERS):
         return True
     head = _normalize(page.get("source", "")[:8000])
