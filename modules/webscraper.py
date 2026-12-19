@@ -119,7 +119,10 @@ def get_driver():
 
 
 def _normalize(text):
-    return re.sub(r"\s+", " ", (text or "")).strip().lower()
+    # Fold curly quotes/apostrophes and dashes to plain forms: stored phrases
+    # and rendered text otherwise differ only in typography.
+    text = (text or "").replace("\u2019", "'").replace("\u2018", "'").replace("\u201c", '"').replace("\u201d", '"').replace("\u2013", "-").replace("\u2014", "-")
+    return re.sub(r"\s+", " ", text).strip().lower()
 
 
 def _mask(text, name):
@@ -304,14 +307,17 @@ def classify_page(user_page, control_page, message, user, control_user=CONTROL_U
     # Different page from the control. Require it to look like a profile:
     # its own heading carries the nick, or the stored error phrase really is
     # gone and the page is substantially different from the control page.
-    if _nick_in_heading(user_page, user) and len(masked_user) >= 80 and sim < 0.85:
+    # 0.80, not 0.85: the remaining 15-20% between two fetches of the same
+    # error shell is chrome rotation (banners, recommendations), as Twitch
+    # showed at sim=0.825. A real profile differs far more (github: 0.18).
+    if _nick_in_heading(user_page, user) and len(masked_user) >= 80 and sim < 0.80:
         return "found"
-    if _nick_in_heading(user_page, user) and err_usable and err.lower() not in user_source and sim < 0.85:
+    if _nick_in_heading(user_page, user) and err_usable and _normalize(err) not in user_source and sim < 0.80:
         # Heading carries the nick, stored error phrase is really gone, and
         # the page is not the control shell. Short pages (e.g. a one-line
         # profile) still count when the phrase check passes independently.
         return "found"
-    if err_usable and err.lower() not in user_source and sim < 0.85:
+    if err_usable and _normalize(err) not in user_source and sim < 0.80:
         return "found"
     if not err_usable and sim < 0.70 and _nick_in_location(user_page.get("final", ""), user):
         return "found"
@@ -402,16 +408,24 @@ def _load(url, delay):
             return None, "connection"
         return None, "driver"
 
-    # Wait for real rendered text instead of one fixed sleep: JS shells and
-    # consent walls need more than 2s, fast pages should not wait longer.
-    deadline = time.time() + max(delay or 0, 8)
+    # Wait for rendered text to stabilize instead of one fixed sleep: SPA
+    # shells swap content a second or two after navigation, and classifying
+    # a mid-swap snapshot poisons both the verdict and the control cache.
+    # Two equal snapshots 0.7s apart mean the page stopped changing.
+    deadline = time.time() + max(delay or 0, 10)
     page = _page_snapshot()
+    last_text = _normalize(main_text(page))
+    stable_since = time.time() if len(last_text) >= 40 else None
     while time.time() < deadline:
-        if len(_normalize(main_text(page))) >= 40:
-            break
-        time.sleep(0.5)
+        time.sleep(0.7)
         page = _page_snapshot()
-    time.sleep(min(delay or 0, 1) if delay else 0)
+        text_now = _normalize(main_text(page))
+        if len(text_now) >= 40 and text_now == last_text:
+            if stable_since is not None and time.time() - stable_since >= 0.7:
+                break
+        else:
+            stable_since = time.time() if len(text_now) >= 40 else None
+        last_text = text_now
     return page, ""
 
 
@@ -452,6 +466,7 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
 
     # Cheap verdicts first: a blocked or plainly-error page needs no second
     # render. Only ambiguous pages pay for the control fetch.
+    control_page = None
     verdict = classify_page(page, None, message, user)
     if verdict == "unknown" and (_normalize(main_text(page))):
         control_url_base = site_url or ""
@@ -473,7 +488,14 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
         return result
 
     if verdict == "unknown":
-        return {"url": url, "found": False, "status": None, "verdict": "unknown"}
+        reason = "unclassified"
+        if is_chrome_error(page):
+            reason = "chrome_error"
+        elif is_blocked(page):
+            reason = "blocked"
+        elif not control_page:
+            reason = "no_control"
+        return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": reason}
 
     if allsites:
         print(f"[{Fore.RED}-{Fore.RESET}] {url}")

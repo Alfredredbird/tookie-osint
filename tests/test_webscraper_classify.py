@@ -108,6 +108,21 @@ class ClassifyTests(unittest.TestCase):
         c = page(title="Internet Archive: Digital Library", final=f"https://archive.org/details/@{CTRL}", main=shell)
         self.assertEqual(classify_page(u, c, "cannot find account", USER, CTRL), "not_found")
 
+    def test_rotated_chrome_at_sim_0825_is_unknown_not_found(self):
+        # Same error shell, banner rotated between fetches (Twitch measured
+        # sim 0.825). Must not read as found; without decisive evidence it
+        # lands in unknown rather than a false found.
+        banner = "cookies and advertising choices we use personal data to personalize content. " * 12
+        err = "Sorry. Unless you've got a time machine, that content is unavailable."
+        u = page(title=f"{USER} - Twitch", final=f"https://www.twitch.tv/{USER}", main=banner + err + " Browse channels")
+        c = page(title=f"{CTRL} - Twitch", final=f"https://www.twitch.tv/{CTRL}", main=banner[:500] + "Browse Log In Sign Up " + err + " Recommended channels and more navigation links here.")
+        self.assertNotEqual(classify_page(u, c, err, USER, CTRL), "found")
+
+    def test_curly_apostrophe_phrase_matches_straight(self):
+        u_page = page(title="Gone", final=f"https://example.com/{USER}", main="This account doesn\u2019t exist here anymore.")
+        c_page = page(title="Gone", final=f"https://example.com/{CTRL}", main="This account doesn\u2019t exist here anymore.")
+        self.assertEqual(classify_page(u_page, c_page, "This account doesn\u2019t exist", USER, CTRL), "not_found")
+
     def test_chrome_error_unknown(self):
         u = page(title="example.com", final=f"https://example.com/{USER}", main="This site can't be reached", source="ERR_NAME_NOT_RESOLVED")
         self.assertEqual(classify_page(u, None, "no such user", USER, CTRL), "unknown")
