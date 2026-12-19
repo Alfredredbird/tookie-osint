@@ -11,11 +11,11 @@ import platform
 import requests
 import threading
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from colorama import Fore, Style
 from urllib.parse import unquote, urlparse
 from modules.webscraper import *  # noqa: F401,F403
-from modules.webscraper import _site_host_key  # noqa: F401
+from modules.webscraper import _site_host_key, shutdown_event  # noqa: F401
 
 # Proxy used by every request in this module, set once from the CLI flags.
 TOR_PROXY = "socks5h://127.0.0.1:9050"
@@ -65,14 +65,18 @@ def _safe_filename(user):
     return safe[:128]
 
 
-# shutdown event
-shutdown_event = threading.Event()
+# shutdown event lives in modules.webscraper so workers and the stability
+# wait read the same flag the signal handler sets. First Ctrl+C asks the scan
+# to stop and still saves partial results; a second Ctrl+C exits immediately
+# so a stuck Selenium request cannot keep the terminal hostage.
 def handle_sigint(sig, frame):
-    # Only signal shutdown here: printing from a signal handler can collide
-    # with the progress-line lock. The message is printed in scan_webscraper.
+    if shutdown_event.is_set():
+        try:
+            os.write(2, b"\n[!] Force exit\n")
+        except OSError:
+            pass
+        os._exit(130)
     shutdown_event.set()
-    # fixes webscrpe exit bug
-    # sys.exit(0)
 
 signal.signal(signal.SIGINT, handle_sigint)
 
@@ -416,8 +420,7 @@ def scan_site(entry, user, debug, skip_headers, user_agents, allsites=False, arg
 
 # file writing related functions
 def write_txt(user, results):
-    safe_user = _safe_filename(user)
-    path = f"{safe_user}.txt"
+    path = result_path_for(user, "txt")
     with open(path, "w") as f:
         f.write(f"Tookie-OSINT {get_info()}\n\n")
         f.write("found url\n")
@@ -426,8 +429,7 @@ def write_txt(user, results):
     return path
 
 def write_csv(user, results):
-    safe_user = _safe_filename(user)
-    path = f"{safe_user}.csv"
+    path = result_path_for(user, "csv")
     with open(path, "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["found", "url", "status"])
@@ -436,8 +438,7 @@ def write_csv(user, results):
     return path
 
 def write_json(user, results):
-    safe_user = _safe_filename(user)
-    path = f"{safe_user}.json"
+    path = result_path_for(user, "json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
     return path
@@ -528,7 +529,12 @@ def _ordered_host_tasks(entries, user, field_configs, delay):
     return ordered
 
 
-def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, user_agents=None, delay=None, allsites=False, workers=1):
+def result_path_for(user, output_format):
+    """Path write_to_file will use for this user and format."""
+    return f"{_safe_filename(user)}.{output_format}"
+
+
+def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, user_agents=None, delay=None, allsites=False, workers=1, results_path=None):
     """
     Render sites.json templates through the webscraper and classify each one
     as found / not_found / unknown. Returns every classified result (one per
@@ -546,6 +552,8 @@ def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, u
     from modules.webscraper import (
         _check_one,
         _color_enabled,
+        _driver_error_text,
+        _host_of,
         _site_host_key,
         canonical_site,
         check_site,
@@ -553,8 +561,8 @@ def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, u
         close_driver,
         dedupe_sites,
         emit_progress,
-        progress_set,
-        progress_set_workers,
+        progress_active,
+        progress_done,
         progress_start,
         progress_stop,
     )
@@ -563,13 +571,14 @@ def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, u
     results_by_idx = {}
     workers_n = max(1, int(workers or 1))
     effective_delay = delay if delay else 2
+    color = _color_enabled()
 
     def _record(idx, res, url):
         results_by_idx[idx] = _normalize_result(res, url)
 
+    print(f"Scanning {len(entries)} sites for {user} (workers: {workers_n})")
     try:
         progress_start(len(entries))
-        progress_set_workers(workers_n if workers_n > 1 else 0)
         if workers_n == 1:
             for idx, entry in enumerate(entries, start=1):
                 if shutdown_event.is_set():
@@ -583,12 +592,16 @@ def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, u
                 if field_configs:
                     host = canonical.replace("https://", "").replace("http://", "").split("/")[0]
                     site_fields = field_configs.get(domain) or field_configs.get(host)
-                progress_set(idx, url)
+                progress_active(idx, url)
                 if delay:
                     res = check_site(url, error_message, site_fields, allsites, delay, user=user, site_url=canonical)
                 else:
                     res = check_site(url, error_message, site_fields, allsites, user=user, site_url=canonical)
-                _record(idx, res, url)
+                if shutdown_event.is_set():
+                    break
+                normalized = _normalize_result(res, url)
+                results_by_idx[idx] = normalized
+                progress_done(idx, url, found=(normalized.get("verdict") == "found"))
                 if debug:
                     emit_progress(f"Expected error message: {error_message}")
         else:
@@ -601,21 +614,41 @@ def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, u
                 for task in tasks:
                     if shutdown_event.is_set():
                         break
-                    progress_set(task[0], task_url[task[0]])
                     futures[executor.submit(_check_one, task)] = task[0]
-                for future in as_completed(futures):
-                    idx = futures[future]
-                    try:
-                        _idx, res = future.result()
-                    except Exception as exc:  # worker crashed: keep going
-                        emit_progress(f"[DRIVER ERROR] worker failed: {exc} :: {task_url[idx]}")
-                        res = {"url": task_url[idx], "found": False, "status": None, "verdict": "unknown", "reason": "driver"}
-                    _record(idx, res, task_url[idx])
-                    if debug:
-                        emit_progress(f"Expected error message: {task_error[idx]}")
+                pending = dict(futures)
+                while pending and not shutdown_event.is_set():
+                    done, _ = wait(list(pending), timeout=0.2, return_when=FIRST_COMPLETED)
+                    for future in done:
+                        idx = pending.pop(future)
+                        if future.cancelled():
+                            continue
+                        try:
+                            _idx, res = future.result()
+                        except Exception as exc:  # worker crashed: keep going
+                            emit_progress(
+                                f"[DRIVER] {_host_of(task_url[idx])} - worker failed: {_driver_error_text(exc)}"
+                            )
+                            res = {"url": task_url[idx], "found": False, "status": None, "verdict": "unknown", "reason": "driver"}
+                        if shutdown_event.is_set():
+                            break
+                        _record(idx, res, task_url[idx])
+                        verdict = results_by_idx[idx].get("verdict")
+                        progress_done(idx, task_url[idx], found=(verdict == "found"))
+                        if debug:
+                            emit_progress(f"Expected error message: {task_error[idx]}")
+                    if shutdown_event.is_set():
+                        break
             finally:
-                executor.shutdown(wait=True, cancel_futures=True)
-                close_all_drivers()
+                if shutdown_event.is_set():
+                    for future in futures:
+                        future.cancel()
+                    # Quit Chrome first: it unblocks workers still inside
+                    # driver.get(), then do not wait on queued tasks.
+                    close_all_drivers(timeout=2)
+                    executor.shutdown(wait=False, cancel_futures=True)
+                else:
+                    executor.shutdown(wait=True, cancel_futures=True)
+                    close_all_drivers()
     finally:
         # Sequential path reuses the main-thread driver; quit it with a
         # timeout so a hung quit cannot strand Chrome after the scan.
@@ -623,11 +656,26 @@ def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, u
             close_driver()
         progress_stop()
 
+    interrupted = shutdown_event.is_set()
     results = [results_by_idx[i] for i in sorted(results_by_idx)]
-    if shutdown_event.is_set():
-        print("\n[!] Interrupted, shutting down...")
     print()
-    print(format_webscraper_report(results, total=len(entries), color=_color_enabled()))
+    print("=" * 54)
+    if color:
+        title_color = Fore.YELLOW if interrupted else Fore.GREEN
+        reset_color = Style.RESET_ALL
+    else:
+        title_color = reset_color = ""
+    status = "Scan interrupted" if interrupted else "Scan complete"
+    print(f"{title_color}  {status}: {user} - {len(results)}/{len(entries)} sites, workers: {workers_n}{reset_color}")
+    print("=" * 54)
+    print(
+        format_webscraper_report(
+            results, total=len(entries), color=color, results_path=results_path
+        )
+    )
+    print("=" * 54)
+    if interrupted:
+        print("[!] Stopped by Ctrl+C - partial results saved.")
     return results
 
 def write_to_file(user, results, output_format):

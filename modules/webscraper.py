@@ -2,6 +2,8 @@ import difflib
 import os
 import re
 import shutil
+import signal
+import subprocess
 import sys
 import threading
 import time
@@ -39,7 +41,13 @@ _thread_local = threading.local()
 _drivers = []
 _drivers_lock = threading.Lock()
 
-# Accuracy fix for the webscraper path (control-username comparison).
+# Set by the SIGINT handler in modules.modules. Every worker and the
+# stability wait poll this event, so one Ctrl+C stops a parallel scan
+# instead of only flipping a flag that nothing reads.
+shutdown_event = threading.Event()
+
+# Marker: webscraper-accuracy-patch-v1
+# Applied by tools/tookie-patches/apply.sh. The launcher refuses -W without it.
 
 # A username nobody can own. The deterministic value is not secret; it only has
 # to be long and random-looking enough that no site can have it registered.
@@ -636,16 +644,31 @@ def _restart_driver():
     get_driver()
 
 
+def _host_of(url):
+    """Short host label for status lines (never the full URL with nick)."""
+    try:
+        return urlparse(url or "").hostname or (url or "")
+    except Exception:
+        return url or ""
+
+
 def _load(url, delay):
     """Load url, poll for rendered text, return (page, error_kind)."""
+    if shutdown_event.is_set():
+        return None, "interrupted"
+    host = _host_of(url)
     # Each worker thread owns its Chrome (get_driver is thread-local).
     drv = get_driver()
     for attempt in (0, 1):
+        if shutdown_event.is_set():
+            return None, "interrupted"
         timed_out = False
         try:
             drv.set_page_load_timeout(LOAD_TIMEOUT_SECONDS)
             drv.get(url)
         except (TimeoutException, ReadTimeoutError):
+            if shutdown_event.is_set():
+                return None, "interrupted"
             # The page is often already rendered and only trackers keep the
             # load event pending. Stop loading and classify the snapshot
             # instead of discarding the whole site.
@@ -655,6 +678,8 @@ def _load(url, delay):
             except Exception:
                 pass
         except (WebDriverException, Urllib3HTTPError) as e:
+            if shutdown_event.is_set():
+                return None, "interrupted"
             msg = str(e)
             short = _driver_error_text(msg)
             if "ERR_NAME_NOT_RESOLVED" in msg:
@@ -669,11 +694,11 @@ def _load(url, delay):
                 # connection can drop. A fresh driver restores it; retry the
                 # same URL once instead of reporting a fake driver failure for
                 # the rest of the list.
-                emit_progress(f"[DRIVER] restarting Chrome after: {short}")
+                emit_progress(f"[DRIVER] {host} - restarting Chrome ({short})")
                 _restart_driver()
                 drv = get_driver()
                 continue
-            emit_progress(f"[DRIVER ERROR] {short} :: {url}")
+            emit_progress(f"[DRIVER] {host} - browser error: {short}")
             return None, "driver"
 
         # Wait for rendered text to stabilize instead of one fixed sleep: SPA
@@ -685,7 +710,11 @@ def _load(url, delay):
         last_text = _normalize(main_text(page))
         stable_since = time.time() if len(last_text) >= 40 else None
         while time.time() < deadline:
+            if shutdown_event.is_set():
+                return None, "interrupted"
             time.sleep(0.7)
+            if shutdown_event.is_set():
+                return None, "interrupted"
             page = _page_snapshot()
             text_now = _normalize(main_text(page))
             if len(text_now) >= 40 and text_now == last_text:
@@ -695,6 +724,8 @@ def _load(url, delay):
                 stable_since = time.time() if len(text_now) >= 40 else None
             last_text = text_now
 
+        if shutdown_event.is_set():
+            return None, "interrupted"
         if timed_out:
             page["timed_out"] = True
             usable = (
@@ -702,8 +733,10 @@ def _load(url, delay):
                 and _same_page_url(url, page.get("final", ""))
             )
             if not usable:
+                if shutdown_event.is_set():
+                    return None, "interrupted"
                 if attempt == 0:
-                    emit_progress(f"[TIMEOUT] retrying with fresh Chrome: {url}")
+                    emit_progress(f"[TIMEOUT] {host} - retrying with fresh Chrome")
                     _restart_driver()
                     drv = get_driver()
                     continue
@@ -726,11 +759,15 @@ def _control_cache_key(site_url):
 
 
 def control_page_for(site_url):
+    if shutdown_event.is_set():
+        return None
     key = _control_cache_key(site_url)
     with _control_cache_lock:
         if key in _control_cache:
             return _control_cache[key]
     page, _err = _load(site_url + CONTROL_USER, 2)
+    if shutdown_event.is_set():
+        return None
     with _control_cache_lock:
         _control_cache[key] = page
     return page
@@ -760,8 +797,9 @@ class _ProgressLine:
 
     On a TTY it draws one in-place status line with an ASCII spinner and
     erases it before any result is printed, so only results and errors stay
-    on screen. In a redirected log it prints one compact line per site so
-    the log records where a run stopped.
+    on screen. The counter is the number of finished sites (1..total), never
+    the order in which tasks were queued. In a redirected log it prints one
+    compact line per finished site so the log records where a run stopped.
     """
 
     FRAMES = ("|", "/", "-", "\\")
@@ -779,35 +817,48 @@ class _ProgressLine:
         self._lock = threading.RLock()
         self._stop_event = threading.Event()
         self._thread = None
+        self._done = 0
+        self._found = 0
+        self._active = {}
+        self._last_url = ""
         self._base = ""
         self._frame = 0
         self._drawn = False
         self._stopped = False
-        self._workers = 0
         if self._tty:
             self._thread = threading.Thread(target=self._run, daemon=True)
             self._thread.start()
 
-    def _format_base(self, idx, url):
-        counter = f"[{idx}/{self.total}]"
+    def _status_text_locked(self, url):
+        pct = int(round(100.0 * self._done / self.total)) if self.total else 100
+        head = f"[{self._done}/{self.total}] {pct}%"
+        if self._found:
+            head += f" found {self._found}"
         columns = max(20, shutil.get_terminal_size((80, 20)).columns)
-        # Reserve one char for the spinner, one space and one margin.
-        avail = max(8, columns - len(counter) - 3)
-        return f"{counter} {_clip_progress_text(url, avail)}"
+        # Reserve spinner, one space and one margin.
+        avail = max(8, columns - len(head) - 3)
+        clipped = _clip_progress_text(_clean_progress_text(url), avail)
+        return f"{head} {clipped}" if clipped else head
 
-    def set_workers(self, n):
+    def _current_url_locked(self):
+        if self._active:
+            # Most recently started task; with parallel workers the counter
+            # above still tells how many finished.
+            return next(reversed(self._active.values()))
+        return self._last_url
+
+    def _redraw_locked(self):
         if not self._tty:
             return
-        with self._lock:
-            self._workers = max(0, int(n))
+        self._base = self._status_text_locked(self._current_url_locked())
+        try:
+            self._frame_draw_locked()
+        except Exception:
+            pass
 
-    def _workers_suffix(self):
-        workers = getattr(self, "_workers", 0)
-        return f" workers={workers}" if workers > 1 else ""
-
-    def _draw_locked(self):
+    def _frame_draw_locked(self):
         frame = self.FRAMES[self._frame % len(self.FRAMES)]
-        self._stream.write(f"\r\x1b[K{frame} {self._base}{self._workers_suffix()}")
+        self._stream.write(f"\r\x1b[K{frame} {self._base}")
         self._stream.flush()
         self._drawn = True
 
@@ -818,7 +869,7 @@ class _ProgressLine:
                     continue
                 self._frame += 1
                 try:
-                    self._draw_locked()
+                    self._frame_draw_locked()
                 except Exception:
                     return
 
@@ -828,19 +879,29 @@ class _ProgressLine:
             self._stream.flush()
             self._drawn = False
 
-    def set(self, idx, url):
+    def active(self, idx, url):
         clean = _clean_progress_text(url)
         with self._lock:
             if self._stopped:
                 return
+            self._active[idx] = clean
+            self._last_url = clean
+            self._redraw_locked()
+
+    def done(self, idx, url, found=False):
+        clean = _clean_progress_text(url)
+        with self._lock:
+            if self._stopped:
+                return
+            self._active.pop(idx, None)
+            self._done += 1
+            if found:
+                self._found += 1
+            self._last_url = clean
             if self._tty:
-                self._base = self._format_base(idx, clean)
-                try:
-                    self._draw_locked()
-                except Exception:
-                    pass
+                self._redraw_locked()
             else:
-                self._stream.write(f"[{idx}/{self.total}] {clean}\n")
+                self._stream.write(f"[{self._done}/{self.total}] {clean}\n")
                 self._stream.flush()
 
     def emit(self, *args, **kwargs):
@@ -872,9 +933,14 @@ def progress_start(total, stream=None, tty=None):
     return _progress
 
 
-def progress_set(idx, url):
+def progress_active(idx, url):
     if _progress is not None:
-        _progress.set(idx, url)
+        _progress.active(idx, url)
+
+
+def progress_done(idx, url, found=False):
+    if _progress is not None:
+        _progress.done(idx, url, found=found)
 
 
 def progress_stop():
@@ -883,11 +949,6 @@ def progress_stop():
         current = _progress
         _progress = None
         current.stop()
-
-
-def progress_set_workers(n):
-    if _progress is not None:
-        _progress.set_workers(n)
 
 
 def emit_progress(*args, **kwargs):
@@ -909,22 +970,27 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
         # Verbose callers that pass only a URL: recover the nick from the
         # trailing path segment so classification never silently degrades.
         user = url.rstrip("/").rsplit("/", 1)[-1].rsplit("@", 1)[-1]
+    if shutdown_event.is_set():
+        return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": "interrupted"}
 
     page, err_kind = _load(url, delay)
+    if shutdown_event.is_set():
+        return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": "interrupted"}
     color = Fore.GREEN if _color_enabled() else ""
     reset = Style.RESET_ALL if color else ""
     if page is None:
         yel = Fore.YELLOW if _color_enabled() else ""
-        red = Fore.RED if _color_enabled() else ""
         grey = Fore.LIGHTBLACK_EX if _color_enabled() else ""
+        host = _host_of(url)
+        if err_kind == "interrupted":
+            return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": "interrupted"}
         if err_kind == "dns":
-            emit_progress(f"{grey}[DNS]{reset} Could not resolve: {url}")
+            emit_progress(f"{grey}[DNS]{reset}     {host} - host not found")
         elif err_kind == "connection":
-            emit_progress(f"{yel}[REFUSED]{reset} {url}")
+            emit_progress(f"{yel}[REFUSED]{reset} {host} - connection refused")
         elif err_kind == "timeout":
-            emit_progress(f"{yel}[TIMEOUT]{reset} {url}")
-        elif err_kind == "driver":
-            emit_progress(f"{red}[DRIVER]{reset} {url}")
+            emit_progress(f"{yel}[TIMEOUT]{reset} {host} - page load timed out")
+        # driver errors are already printed once in _load with their detail
         return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": err_kind or "load_error"}
 
     # Cheap verdicts first: a blocked or plainly-error page needs no second
@@ -940,7 +1006,12 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
         control_url_base = site_url or ""
         if control_url_base:
             control_page = control_page_for(control_url_base)
+            if shutdown_event.is_set():
+                return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": "interrupted"}
             verdict = classify_page(page, control_page, message, user)
+
+    if shutdown_event.is_set():
+        return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": "interrupted"}
 
     if verdict == "found":
         tag = f"{Fore.GREEN}+{reset}" if color else "+"
@@ -1001,12 +1072,18 @@ def _check_one(task):
     canonical = canonical_site(entry.get("site", ""))
     error_message = entry.get("errorMessage", "No error message defined")
     url = canonical + user
+    if shutdown_event.is_set():
+        return idx, {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": "interrupted"}
     with _host_lock(_site_host_key(canonical)):
+        if shutdown_event.is_set():
+            return idx, {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": "interrupted"}
         res = check_site(
             url, error_message, field_config, False, delay,
             user=user, site_url=canonical,
         )
     if res is None:
+        if shutdown_event.is_set():
+            return idx, {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": "interrupted"}
         return idx, {
             "url": url, "found": False, "status": None,
             "verdict": "not_found", "reason": "not_found",
@@ -1062,6 +1139,74 @@ def close_driver():
     _quit_driver_object(drv, timeout=5)
 
 
+def _process_children_map():
+    try:
+        out = subprocess.run(
+            ["ps", "-axo", "pid=,ppid="],
+            capture_output=True, text=True, timeout=2, check=False,
+        ).stdout
+    except Exception:
+        return {}
+    children = {}
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) != 2:
+            continue
+        try:
+            pid, ppid = int(parts[0]), int(parts[1])
+        except ValueError:
+            continue
+        children.setdefault(ppid, []).append(pid)
+    return children
+
+
+def _pid_alive(pid):
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+
+
+def _terminate_driver_service(drv):
+    # Last resort if driver.quit() hangs during a page load: driver.quit()
+    # can wait on chromedriver for the whole 12 s page timeout. Kill the
+    # whole tree (Chrome, its helpers, then chromedriver) so Ctrl+C never
+    # leaves headless Chrome running in the background.
+    try:
+        service = getattr(drv, "service", None)
+        process = getattr(service, "process", None)
+        root_pid = getattr(process, "pid", None)
+        if root_pid is None:
+            return
+        tree = [root_pid]
+        children = _process_children_map()
+        stack = [root_pid]
+        descendants = []
+        while stack:
+            for child in children.get(stack.pop(), []):
+                descendants.append(child)
+                stack.append(child)
+        # Chrome children first, chromedriver last.
+        tree = descendants + [root_pid]
+        for pid in tree:
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except OSError:
+                pass
+        deadline = time.time() + 0.8
+        while time.time() < deadline and any(_pid_alive(p) for p in tree):
+            time.sleep(0.05)
+        for pid in tree:
+            if _pid_alive(pid):
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except OSError:
+                    pass
+    except Exception:
+        pass
+
+
 def close_all_drivers(timeout=5):
     global driver
     with _drivers_lock:
@@ -1069,9 +1214,31 @@ def close_all_drivers(timeout=5):
         _drivers.clear()
     _thread_local.driver = None
     driver = None
-    ok = True
+    if not drivers:
+        return True
+    done_events = []
+    pairs = []
     for drv in drivers:
-        ok = _quit_driver_object(drv, timeout=timeout) and ok
+        done = threading.Event()
+
+        def _quit(obj=drv, ev=done):
+            try:
+                obj.quit()
+            except Exception:
+                pass
+            finally:
+                ev.set()
+
+        threading.Thread(target=_quit, daemon=True).start()
+        done_events.append(done)
+        pairs.append((drv, done))
+    deadline = time.time() + max(0.1, timeout)
+    ok = True
+    for drv, ev in pairs:
+        remaining = max(0.0, deadline - time.time())
+        if not ev.wait(remaining):
+            ok = False
+            _terminate_driver_service(drv)
     return ok
 
 
