@@ -455,7 +455,9 @@ def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, u
     results = []
     counts = {"found": 0, "not_found": 0, "unknown": 0}
 
-    for entry in entries:
+    for idx, entry in enumerate(entries, start=1):
+        if idx == 1 or idx % 25 == 0:
+            print(f"Webscraper progress: {idx}/{len(entries)} sites", flush=True)
         site_url = entry.get("site", "")
         canonical = canonical_site(site_url)
         error_message = entry.get("errorMessage", "No error message defined")
