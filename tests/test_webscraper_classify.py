@@ -257,6 +257,116 @@ class DedupeTests(unittest.TestCase):
         self.assertEqual(canonical_site("https://play.google.com/store/apps/developer?id="), "https://play.google.com/store/apps/developer?id=")
 
 
+class ParallelTests(unittest.TestCase):
+    def test_ordered_host_tasks_separates_same_host(self):
+        from modules.modules import _ordered_host_tasks
+        entries = [
+            {"site": "https://a.test/one/", "errorMessage": "x"},
+            {"site": "https://b.test/two/", "errorMessage": "x"},
+            {"site": "https://a.test/three/", "errorMessage": "x"},
+            {"site": "https://c.test/four/", "errorMessage": "x"},
+        ]
+        tasks = _ordered_host_tasks(entries, "olegi0001", None, 2)
+        order = [t[0] for t in tasks]
+        self.assertEqual(order[0], 1)
+        # second task must not be the other a.test entry (idx 3)
+        self.assertNotEqual(order[1], 3)
+        self.assertEqual(sorted(order), [1, 2, 3, 4])
+
+    def test_host_lock_serializes_same_host(self):
+        import threading
+        from modules.webscraper import _host_lock, _site_host_key
+        self.assertIs(_host_lock("a.test"), _host_lock("a.test"))
+        self.assertIsNot(_host_lock("a.test"), _host_lock("b.test"))
+        entered = []
+        lock = _host_lock(_site_host_key("https://www.a.test/x/"))
+
+        def grab(name):
+            with lock:
+                entered.append(name)
+                threading.Event().wait(0.05)
+
+        threads = [threading.Thread(target=grab, args=(n,)) for n in ("one", "two")]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout=2)
+        self.assertEqual(sorted(entered), ["one", "two"])
+
+    def test_thread_local_drivers_are_distinct(self):
+        import threading
+        import modules.webscraper as ws
+        made = []
+
+        class _FakeChrome:
+            def __init__(self):
+                made.append(self)
+
+            def set_page_load_timeout(self, _s):
+                pass
+
+            def quit(self):
+                pass
+
+        orig_chrome = ws.webdriver.Chrome
+        orig_tls = getattr(ws._thread_local, "driver", None)
+        ws.webdriver.Chrome = lambda options=None: _FakeChrome()
+        ws._thread_local.driver = None
+        drivers = []
+        try:
+            def run():
+                drivers.append(ws.get_driver())
+
+            threads = [threading.Thread(target=run) for _ in range(2)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join(timeout=2)
+            self.assertEqual(len(drivers), 2)
+            self.assertIsNot(drivers[0], drivers[1])
+            self.assertEqual(len(made), 2)
+        finally:
+            ws.webdriver.Chrome = orig_chrome
+            ws._thread_local.driver = orig_tls
+            ws.close_all_drivers()
+
+    def test_scan_webscraper_workers2_collects_and_orders(self):
+        import contextlib
+        from unittest import mock
+        import modules.webscraper as ws
+        from modules.modules import scan_webscraper
+        calls = {"n": 0}
+
+        def fake_check(url, *args, **kwargs):
+            calls["n"] += 1
+            if "found.test" in url:
+                return {"url": url, "found": True, "status": 200, "verdict": "found"}
+            if "unknown.test" in url:
+                return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": "blocked"}
+            return None
+
+        out = io.StringIO()
+        with mock.patch.object(ws, "_check_one") as mock_one:
+            def side(task):
+                idx, entry, user, delay, fields = task
+                url = entry.get("site", "") + user
+                return idx, fake_check(url)
+            mock_one.side_effect = side
+            with mock.patch.object(ws, "progress_start", lambda *a, **k: None), \
+                 mock.patch.object(ws, "progress_set", lambda *a, **k: None), \
+                 mock.patch.object(ws, "progress_set_workers", lambda *a, **k: None), \
+                 mock.patch.object(ws, "progress_stop", lambda *a, **k: None), \
+                 mock.patch.object(ws, "close_all_drivers", lambda *a, **k: True), \
+                 mock.patch.object(ws, "emit_progress", lambda *a, **k: None), \
+                 contextlib.redirect_stdout(out):
+                results = scan_webscraper("olegi0001", skip_headers=True, workers=2)
+        self.assertGreater(len(results), 10)
+        self.assertTrue(all(r.get("verdict") and r.get("reason") for r in results))
+        self.assertTrue(any(r.get("verdict") == "not_found" for r in results))
+        text = out.getvalue()
+        self.assertIn("Found", text)
+
+
 class ScanWebscraperTests(unittest.TestCase):
     def test_scan_webscraper_collects_all_verdicts_without_checked_error(self):
         import contextlib

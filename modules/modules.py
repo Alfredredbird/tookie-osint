@@ -10,9 +10,12 @@ import socket
 import platform
 import requests
 import threading
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from colorama import Fore, Style
 from urllib.parse import unquote, urlparse
-from modules.webscraper import *
+from modules.webscraper import *  # noqa: F401,F403
+from modules.webscraper import _site_host_key  # noqa: F401
 
 # Proxy used by every request in this module, set once from the CLI flags.
 TOR_PROXY = "socks5h://127.0.0.1:9050"
@@ -479,7 +482,53 @@ def format_webscraper_report(results, total=None, color=False, results_path=None
     return "\n".join(lines)
 
 
-def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, user_agents=None, delay=None,allsites=False):
+def _normalize_result(res, url):
+    if res is None:
+        return {
+            "url": url, "found": False, "status": None,
+            "verdict": "not_found", "reason": "not_found",
+        }
+    if res.get("verdict") == "found":
+        res.setdefault("reason", "found")
+    return res
+
+
+def _ordered_host_tasks(entries, user, field_configs, delay):
+    """Build (idx, task) items ordered so no two workers take one host.
+
+    Hosts are taken round-robin: pick the next site whose host is free,
+    preferring sites in list order. Each task is
+    (idx, entry, user, delay, field_config) for webscraper._check_one.
+    """
+    pending = []
+    for idx, entry in enumerate(entries, start=1):
+        site_url = entry.get("site", "")
+        canonical = canonical_site(site_url)
+        host = canonical.replace("https://", "").replace("http://", "").split("/")[0]
+        domain = host.removeprefix("www.")
+        site_fields = None
+        if field_configs:
+            site_fields = field_configs.get(domain) or field_configs.get(host)
+        effective_delay = delay if delay else 2
+        pending.append(
+            (_site_host_key(canonical), idx, (idx, entry, user, effective_delay, site_fields))
+        )
+
+    lanes = defaultdict(list)
+    for host_key, idx, task in pending:
+        lanes[host_key].append((idx, task))
+
+    ordered = []
+    while lanes:
+        for host_key in list(lanes.keys()):
+            idx, task = lanes[host_key].pop(0)
+            ordered.append(task)
+            if not lanes[host_key]:
+                del lanes[host_key]
+    return ordered
+
+
+def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, user_agents=None, delay=None, allsites=False, workers=1):
     """
     Render sites.json templates through the webscraper and classify each one
     as found / not_found / unknown. Returns every classified result (one per
@@ -495,65 +544,86 @@ def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, u
         data = json.load(f)
 
     from modules.webscraper import (
+        _check_one,
         _color_enabled,
+        _site_host_key,
         canonical_site,
         check_site,
+        close_all_drivers,
+        close_driver,
         dedupe_sites,
         emit_progress,
         progress_set,
+        progress_set_workers,
         progress_start,
         progress_stop,
     )
 
     entries = dedupe_sites(data)
-    results = []
+    results_by_idx = {}
+    workers_n = max(1, int(workers or 1))
+    effective_delay = delay if delay else 2
+
+    def _record(idx, res, url):
+        results_by_idx[idx] = _normalize_result(res, url)
 
     try:
         progress_start(len(entries))
-        for idx, entry in enumerate(entries, start=1):
-            if shutdown_event.is_set():
-                break
-            site_url = entry.get("site", "")
-            canonical = canonical_site(site_url)
-            error_message = entry.get("errorMessage", "No error message defined")
-            domain = canonical.replace("https://", "").replace("http://", "").split("/")[0].removeprefix("www.")
-            url = canonical + user
-
-            site_fields = None
-            if field_configs:
-                # fields.json keys are bare domains, with one "www." exception
-                # upstream (www.artstation.com). Try the stripped domain first,
-                # then the full host.
-                host = canonical.replace("https://", "").replace("http://", "").split("/")[0]
-                site_fields = field_configs.get(domain) or field_configs.get(host)
-
-            progress_set(idx, url)
-            if delay:
-                res = check_site(url, error_message, site_fields, allsites, delay, user=user, site_url=canonical)
-            else:
-                res = check_site(url, error_message, site_fields, allsites, user=user, site_url=canonical)
-
-            if res and res.get("verdict") == "found":
-                res.setdefault("reason", "found")
-                results.append(res)
-            elif res and res.get("verdict") == "unknown":
-                results.append(res)
-            else:
-                results.append(
-                    {
-                        "url": url,
-                        "found": False,
-                        "status": None,
-                        "verdict": "not_found",
-                        "reason": "not_found",
-                    }
-                )
-
-            if debug:
-                emit_progress(f"Expected error message: {error_message}")
+        progress_set_workers(workers_n if workers_n > 1 else 0)
+        if workers_n == 1:
+            for idx, entry in enumerate(entries, start=1):
+                if shutdown_event.is_set():
+                    break
+                site_url = entry.get("site", "")
+                canonical = canonical_site(site_url)
+                error_message = entry.get("errorMessage", "No error message defined")
+                domain = canonical.replace("https://", "").replace("http://", "").split("/")[0].removeprefix("www.")
+                url = canonical + user
+                site_fields = None
+                if field_configs:
+                    host = canonical.replace("https://", "").replace("http://", "").split("/")[0]
+                    site_fields = field_configs.get(domain) or field_configs.get(host)
+                progress_set(idx, url)
+                if delay:
+                    res = check_site(url, error_message, site_fields, allsites, delay, user=user, site_url=canonical)
+                else:
+                    res = check_site(url, error_message, site_fields, allsites, user=user, site_url=canonical)
+                _record(idx, res, url)
+                if debug:
+                    emit_progress(f"Expected error message: {error_message}")
+        else:
+            tasks = _ordered_host_tasks(entries, user, field_configs, effective_delay)
+            task_url = {t[0]: canonical_site(t[1].get("site", "")) + user for t in tasks}
+            task_error = {t[0]: t[1].get("errorMessage", "No error message defined") for t in tasks}
+            executor = ThreadPoolExecutor(max_workers=workers_n, thread_name_prefix="webscraper-worker")
+            futures = {}
+            try:
+                for task in tasks:
+                    if shutdown_event.is_set():
+                        break
+                    progress_set(task[0], task_url[task[0]])
+                    futures[executor.submit(_check_one, task)] = task[0]
+                for future in as_completed(futures):
+                    idx = futures[future]
+                    try:
+                        _idx, res = future.result()
+                    except Exception as exc:  # worker crashed: keep going
+                        emit_progress(f"[DRIVER ERROR] worker failed: {exc} :: {task_url[idx]}")
+                        res = {"url": task_url[idx], "found": False, "status": None, "verdict": "unknown", "reason": "driver"}
+                    _record(idx, res, task_url[idx])
+                    if debug:
+                        emit_progress(f"Expected error message: {task_error[idx]}")
+            finally:
+                executor.shutdown(wait=True, cancel_futures=True)
+                close_all_drivers()
     finally:
+        # Sequential path reuses the main-thread driver; quit it with a
+        # timeout so a hung quit cannot strand Chrome after the scan.
+        if workers_n == 1:
+            close_driver()
         progress_stop()
 
+    results = [results_by_idx[i] for i in sorted(results_by_idx)]
     if shutdown_event.is_set():
         print("\n[!] Interrupted, shutting down...")
     print()
