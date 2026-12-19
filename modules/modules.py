@@ -456,10 +456,9 @@ def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, u
     counts = {"found": 0, "not_found": 0, "unknown": 0}
 
     for idx, entry in enumerate(entries, start=1):
-        if idx == 1 or idx % 25 == 0:
-            print(f"Webscraper progress: {idx}/{len(entries)} sites", flush=True)
         site_url = entry.get("site", "")
         canonical = canonical_site(site_url)
+        print(f"Webscraper progress: {idx}/{len(entries)} sites - {canonical + user}", flush=True)
         error_message = entry.get("errorMessage", "No error message defined")
         domain = canonical.replace("https://", "").replace("http://", "").split("/")[0].removeprefix("www.")
         url = canonical + user
