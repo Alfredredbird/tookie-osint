@@ -288,6 +288,8 @@ def _text_says_not_found(text):
             "no such account",
             "there's nothing here",
             "no data found",
+            "resource not found",
+            "resource could not be found",
         )
     )
 
