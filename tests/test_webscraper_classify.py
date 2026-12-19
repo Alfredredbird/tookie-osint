@@ -257,6 +257,46 @@ class DedupeTests(unittest.TestCase):
         self.assertEqual(canonical_site("https://play.google.com/store/apps/developer?id="), "https://play.google.com/store/apps/developer?id=")
 
 
+class ScanWebscraperTests(unittest.TestCase):
+    def test_scan_webscraper_collects_all_verdicts_without_checked_error(self):
+        import contextlib
+        from unittest import mock
+        import modules.webscraper as webscraper
+        from modules.modules import scan_webscraper
+
+        calls = {"n": 0}
+
+        def fake_check(url, *args, **kwargs):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                return {"url": url, "found": True, "status": 200, "verdict": "found"}
+            if calls["n"] == 2:
+                return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": "blocked"}
+            return None
+
+        out = io.StringIO()
+        with mock.patch.object(webscraper, "check_site", side_effect=fake_check), \
+             mock.patch.object(webscraper, "progress_start", lambda *a, **k: None), \
+             mock.patch.object(webscraper, "progress_set", lambda *a, **k: None), \
+             mock.patch.object(webscraper, "progress_stop", lambda *a, **k: None), \
+             mock.patch.object(webscraper, "emit_progress", lambda *a, **k: None), \
+             contextlib.redirect_stdout(out):
+            results = scan_webscraper("olegi0001", skip_headers=True)
+
+        self.assertGreater(len(results), 2)
+        self.assertEqual(results[0]["verdict"], "found")
+        self.assertEqual(results[0]["reason"], "found")
+        self.assertEqual(results[1]["verdict"], "unknown")
+        self.assertEqual(results[1]["reason"], "blocked")
+        self.assertEqual(results[2]["verdict"], "not_found")
+        self.assertEqual(results[2]["reason"], "not_found")
+        self.assertTrue(all("verdict" in r and "reason" in r for r in results))
+        text = out.getvalue()
+        self.assertIn("Found (1):", text)
+        self.assertIn("Unknown: 1 (blocked 1)", text)
+        self.assertIn("Not found:", text)
+
+
 class ReportTests(unittest.TestCase):
     def test_report_lists_found_unknown_reasons_and_not_found(self):
         from modules.modules import format_webscraper_report

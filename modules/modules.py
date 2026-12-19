@@ -525,7 +525,6 @@ def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, u
                 res = check_site(url, error_message, site_fields, allsites, delay, user=user, site_url=canonical)
             else:
                 res = check_site(url, error_message, site_fields, allsites, user=user, site_url=canonical)
-            checked += 1
 
             if res and res.get("verdict") == "found":
                 res.setdefault("reason", "found")
