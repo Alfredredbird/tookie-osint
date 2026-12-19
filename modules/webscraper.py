@@ -7,7 +7,7 @@ import threading
 import time
 from urllib.parse import unquote, urlparse
 
-from colorama import Fore
+from colorama import Fore, Style
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from urllib3.exceptions import ReadTimeoutError
@@ -18,6 +18,19 @@ from selenium.common.exceptions import TimeoutException
 from selenium.common.exceptions import WebDriverException
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+
+
+def _color_enabled(stream=None):
+    stream = stream if stream is not None else sys.stdout
+    try:
+        env = os.environ
+        if env.get("NO_COLOR") is not None:
+            return False
+        if env.get("TERM") == "dumb":
+            return False
+        return bool(stream.isatty())
+    except Exception:
+        return False
 
 
 driver = None
@@ -600,6 +613,13 @@ def _is_transient_driver_error(message):
     )
 
 
+def _driver_error_text(message, limit=120):
+    text = " ".join(str(message or "").split())
+    if len(text) <= limit:
+        return text
+    return text[: limit - 3] + "..."
+
+
 def _restart_driver():
     global driver
     if driver is not None:
@@ -632,6 +652,7 @@ def _load(url, delay):
                 pass
         except (WebDriverException, Urllib3HTTPError) as e:
             msg = str(e)
+            short = _driver_error_text(msg)
             if "ERR_NAME_NOT_RESOLVED" in msg:
                 return None, "dns"
             if "ERR_CONNECTION_REFUSED" in msg:
@@ -644,8 +665,10 @@ def _load(url, delay):
                 # connection can drop. A fresh driver restores it; retry the
                 # same URL once instead of reporting a fake driver failure for
                 # the rest of the list.
+                emit_progress(f"[DRIVER] restarting Chrome after: {short}")
                 _restart_driver()
                 continue
+            emit_progress(f"[DRIVER ERROR] {short} :: {url}")
             return None, "driver"
 
         # Wait for rendered text to stabilize instead of one fixed sleep: SPA
@@ -674,6 +697,10 @@ def _load(url, delay):
                 and _same_page_url(url, page.get("final", ""))
             )
             if not usable:
+                if attempt == 0:
+                    emit_progress(f"[TIMEOUT] retrying with fresh Chrome: {url}")
+                    _restart_driver()
+                    continue
                 _restart_driver()
                 return None, "timeout"
         return page, ""
@@ -852,13 +879,20 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
         user = url.rstrip("/").rsplit("/", 1)[-1].rsplit("@", 1)[-1]
 
     page, err_kind = _load(url, delay)
+    color = Fore.GREEN if _color_enabled() else ""
+    reset = Style.RESET_ALL if color else ""
     if page is None:
+        yel = Fore.YELLOW if _color_enabled() else ""
+        red = Fore.RED if _color_enabled() else ""
+        grey = Fore.LIGHTBLACK_EX if _color_enabled() else ""
         if err_kind == "dns":
-            emit_progress(f"[DNS ERROR] Could not resolve: {url}")
+            emit_progress(f"{grey}[DNS]{reset} Could not resolve: {url}")
         elif err_kind == "connection":
-            emit_progress(f"[SELENIUM ERROR] Connection Refused: {url}")
+            emit_progress(f"{yel}[REFUSED]{reset} {url}")
         elif err_kind == "timeout":
-            emit_progress(f"[TIMEOUT] {url}")
+            emit_progress(f"{yel}[TIMEOUT]{reset} {url}")
+        elif err_kind == "driver":
+            emit_progress(f"{red}[DRIVER]{reset} {url}")
         return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": err_kind or "load_error"}
 
     # Cheap verdicts first: a blocked or plainly-error page needs no second
@@ -877,15 +911,18 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
             verdict = classify_page(page, control_page, message, user)
 
     if verdict == "found":
-        emit_progress(f"[{Fore.GREEN}+{Fore.RESET}] {url}")
+        tag = f"{Fore.GREEN}+{reset}" if color else "+"
+        emit_progress(f"[{tag}] {url}")
         result = {"url": url, "found": True, "status": 200, "verdict": "found"}
         if field_config:
             extracted = extract_fields(driver, field_config)
             found_fields = {k: v for k, v in extracted.items() if v is not None}
             if found_fields:
-                emit_progress(f"    {Fore.CYAN}Scraped Data:{Fore.RESET}")
+                cyan = Fore.CYAN if color else ""
+                yellow = Fore.YELLOW if color else ""
+                emit_progress(f"    {cyan}Scraped Data:{reset}")
                 for key, value in found_fields.items():
-                    emit_progress(f"      {Fore.YELLOW}{key}:{Fore.RESET} {value}")
+                    emit_progress(f"      {yellow}{key}:{reset} {value}")
             result["data"] = extracted
         return result
 
@@ -900,7 +937,8 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
         return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": reason}
 
     if allsites:
-        emit_progress(f"[{Fore.RED}-{Fore.RESET}] {url}")
+        tag = f"{Fore.RED}-{reset}" if color else "-"
+        emit_progress(f"[{tag}] {url}")
     return None
 
 

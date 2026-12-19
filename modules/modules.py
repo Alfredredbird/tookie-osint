@@ -10,7 +10,7 @@ import socket
 import platform
 import requests
 import threading
-from colorama import Fore
+from colorama import Fore, Style
 from urllib.parse import unquote, urlparse
 from modules.webscraper import *
 
@@ -440,17 +440,21 @@ def write_json(user, results):
     return path
 
 
-def format_webscraper_report(results, total=None):
+def format_webscraper_report(results, total=None, color=False, results_path=None):
     """Final report block: found URLs, unknown reasons, not-found count."""
     found = [r for r in results if r.get("verdict") == "found"]
     unknown = [r for r in results if r.get("verdict") == "unknown"]
     not_found = [r for r in results if r.get("verdict") == "not_found"]
 
+    green = Fore.GREEN if color else ""
+    bold = Style.BRIGHT if color else ""
+    yellow = Fore.YELLOW if color else ""
+    reset = Style.RESET_ALL if color else ""
     lines = []
     if found:
-        lines.append(f"Found ({len(found)}):")
+        lines.append(f"{bold}{green}Found ({len(found)}):{reset}")
         for item in found:
-            lines.append(f"  {item.get('url', '')}")
+            lines.append(f"  {green}{item.get('url', '')}{reset}")
     else:
         lines.append("Found: none")
 
@@ -463,13 +467,15 @@ def format_webscraper_report(results, total=None):
             f"{reason} {count}"
             for reason, count in sorted(reasons.items(), key=lambda kv: (-kv[1], kv[0]))
         )
-        lines.append(f"Unknown: {len(unknown)} ({breakdown})")
+        lines.append(f"{yellow}Unknown: {len(unknown)} ({breakdown}){reset}")
     else:
         lines.append("Unknown: 0")
 
     lines.append(f"Not found: {len(not_found)}")
     if total is not None and len(results) != total:
         lines.append(f"Checked: {len(results)}/{total} sites")
+    if results_path:
+        lines.append(f"Results: {results_path}")
     return "\n".join(lines)
 
 
@@ -489,6 +495,7 @@ def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, u
         data = json.load(f)
 
     from modules.webscraper import (
+        _color_enabled,
         canonical_site,
         check_site,
         dedupe_sites,
@@ -549,7 +556,8 @@ def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, u
 
     if shutdown_event.is_set():
         print("\n[!] Interrupted, shutting down...")
-    print(format_webscraper_report(results, total=len(entries)))
+    print()
+    print(format_webscraper_report(results, total=len(entries), color=_color_enabled()))
     return results
 
 def write_to_file(user, results, output_format):

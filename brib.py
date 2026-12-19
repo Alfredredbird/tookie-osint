@@ -261,11 +261,11 @@ for idx, user in enumerate(users, start=1):
         abs_path = os.path.abspath(output_path)
         home = os.path.expanduser("~")
         if abs_path == home or abs_path.startswith(home + os.sep):
-            output_path = "~" + abs_path[len(home):]
+            print(f"Results: ~{abs_path[len(home):]}")
         else:
-            output_path = abs_path
-        print(f"Results: {output_path}")
+            print(f"Results: {abs_path}")
+    print()
+    print("    ==============================================")
+    print("Scan done!")
 
-print("    ==============================================")
-print("Scan done!")
 exit(0)
