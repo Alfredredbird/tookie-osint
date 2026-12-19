@@ -324,6 +324,72 @@ class ReportTests(unittest.TestCase):
         self.assertIn("Found: none", report)
         self.assertIn("Checked: 0/308 sites", report)
 
+    def test_colored_report_and_driver_error_text(self):
+        from modules.modules import format_webscraper_report
+        from modules.webscraper import _driver_error_text
+        results = [
+            {"url": "https://a.test/u", "found": True, "verdict": "found", "status": 200},
+            {"url": "https://c.test/u", "found": False, "verdict": "unknown", "status": None, "reason": "blocked"},
+        ]
+        plain = format_webscraper_report(results, total=2)
+        colored = format_webscraper_report(results, total=2, color=True, results_path="~/olegi0001.json")
+        self.assertNotIn("\x1b", plain)
+        self.assertIn("\x1b[", colored)
+        self.assertIn("Results: ~/olegi0001.json", colored)
+        self.assertEqual(_driver_error_text("x  \n  y"), "x y")
+        long_text = _driver_error_text("y" * 300)
+        self.assertLessEqual(len(long_text), 120)
+        self.assertTrue(long_text.endswith("..."))
+
+    def test_timeout_snapshot_retry_after_driver_restart(self):
+        import modules.webscraper as mod
+        from selenium.common.exceptions import TimeoutException
+        calls = {"gets": 0, "restarts": 0}
+
+        class _FakeDriver:
+            def set_page_load_timeout(self, _s):
+                pass
+
+            def get(self, _url):
+                calls["gets"] += 1
+                if calls["gets"] == 1:
+                    raise TimeoutException("timeout")
+
+            def execute_script(self, _s):
+                pass
+
+            def quit(self):
+                pass
+
+        good = {
+            "title": "ok",
+            "final": "https://example.com/olegi0001",
+            "main": "x" * 80,
+            "body": "x" * 80,
+            "source": "x" * 80,
+        }
+        bad = {"title": "", "final": "https://example.com/other", "main": "", "body": "", "source": ""}
+        orig_get_driver = mod.get_driver
+        orig_restart = mod._restart_driver
+        orig_snapshot = mod._page_snapshot
+        orig_sleep = mod.time.sleep
+        mod.get_driver = lambda: mod.driver
+        mod._restart_driver = lambda: calls.__setitem__("restarts", calls["restarts"] + 1)
+        mod._page_snapshot = lambda: dict(good) if calls["gets"] >= 2 else dict(bad)
+        mod.time.sleep = lambda _s: None
+        mod.driver = _FakeDriver()
+        try:
+            page, err = mod._load("https://example.com/olegi0001", 2)
+        finally:
+            mod.get_driver = orig_get_driver
+            mod._restart_driver = orig_restart
+            mod._page_snapshot = orig_snapshot
+            mod.time.sleep = orig_sleep
+        self.assertEqual(err, "")
+        self.assertIsNotNone(page)
+        self.assertEqual(calls["gets"], 2)
+        self.assertEqual(calls["restarts"], 1)
+
 
 class ProgressTests(unittest.TestCase):
     def test_non_tty_prints_compact_line_per_site(self):
