@@ -2,7 +2,8 @@
 
 import argparse
 import os
-from concurrent.futures import ThreadPoolExecutor, as_completed
+import sys
+from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 
 from modules.fancy import logo
 from modules.modules import (
@@ -14,6 +15,7 @@ from modules.modules import (
     load_user_agents,
     load_user_file,
     proxy_endpoint,
+    result_path_for,
     scan_site,
     scan_webscraper,
     set_proxies,
@@ -21,7 +23,12 @@ from modules.modules import (
     write_to_file,
     motd,
 )
-from modules.webscraper import close_driver, set_driver_proxy
+from modules.webscraper import (
+    close_all_drivers,
+    close_driver,
+    set_driver_proxy,
+    shutdown_event,
+)
 from modules.files import (
     make_restore,
     send_webhook
@@ -29,6 +36,15 @@ from modules.files import (
 from modules.webui import (
     run_webui
 )
+
+
+def _display_path(path):
+    abs_path = os.path.abspath(path)
+    home = os.path.expanduser("~")
+    if abs_path == home or abs_path.startswith(home + os.sep):
+        return "~" + abs_path[len(home):]
+    return abs_path
+
 
 # initializes the arg parser
 parser = argparse.ArgumentParser(
@@ -209,26 +225,33 @@ for idx, user in enumerate(users, start=1):
     results = []
 
     if not webscrape:
-        with ThreadPoolExecutor(max_workers=threads) as executor:
+        executor = ThreadPoolExecutor(max_workers=threads)
+        futures = []
+        try:
             futures = [
                 executor.submit(
                     scan_site, site, user, debug, skip_headers, user_agents, allsites, args
                 )
                 for site in sites
             ]
-
-            try:
-                for future in as_completed(futures):
+            pending = set(futures)
+            while pending and not shutdown_event.is_set():
+                done, pending = wait(pending, timeout=0.2, return_when=FIRST_COMPLETED)
+                for future in done:
+                    if future.cancelled():
+                        continue
                     res = future.result()
                     if res:
                         results.append(res)
                         if args.webhook:
-                         send_webhook(args.webhook, user, f"Found result for username: {user} on site: {res}", type="site")
-                
-            except KeyboardInterrupt:
-                print("Stopping!")
-                executor.shutdown(wait=False)
-                break
+                            send_webhook(args.webhook, user, f"Found result for username: {user} on site: {res}", type="site")
+        finally:
+            if shutdown_event.is_set():
+                for future in futures:
+                    future.cancel()
+                executor.shutdown(wait=False, cancel_futures=True)
+            else:
+                executor.shutdown(wait=True)
 
     else:
         try:
@@ -243,30 +266,38 @@ for idx, user in enumerate(users, start=1):
                 delay=delay,
                 allsites=allsites,
                 workers=threads,
+                results_path=_display_path(result_path_for(user, output_format)),
             ) or []
         except KeyboardInterrupt:
             print("\nStopping web scraper...")
         finally:
             close_driver()
-            from modules.webscraper import close_all_drivers
             close_all_drivers()
     # makes restore point
-    if not args.skiprestore:
+    if not args.skiprestore and not shutdown_event.is_set():
         make_restore(results, user)
 
     all_results[user] = results
 
     # write output per-user
     output_path = write_to_file(user, results, output_format)
-    if output_path:
-        abs_path = os.path.abspath(output_path)
-        home = os.path.expanduser("~")
-        if abs_path == home or abs_path.startswith(home + os.sep):
-            print(f"Results: ~{abs_path[len(home):]}")
-        else:
-            print(f"Results: {abs_path}")
-    print()
-    print("    ==============================================")
-    print("Scan done!")
+    if not webscrape and output_path:
+        print()
+        print("=" * 54)
+        status = "Scan interrupted" if shutdown_event.is_set() else "Scan complete"
+        print(f"  {status}: {user}")
+        print("=" * 54)
+        print(f"Results: {_display_path(output_path)}")
+        print("=" * 54)
+    if shutdown_event.is_set():
+        break
 
-exit(0)
+if shutdown_event.is_set():
+    try:
+        sys.stdout.flush()
+        sys.stderr.flush()
+    except Exception:
+        pass
+    os._exit(130)
+
+sys.exit(0)

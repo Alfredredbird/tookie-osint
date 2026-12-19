@@ -353,8 +353,8 @@ class ParallelTests(unittest.TestCase):
                 return idx, fake_check(url)
             mock_one.side_effect = side
             with mock.patch.object(ws, "progress_start", lambda *a, **k: None), \
-                 mock.patch.object(ws, "progress_set", lambda *a, **k: None), \
-                 mock.patch.object(ws, "progress_set_workers", lambda *a, **k: None), \
+                 mock.patch.object(ws, "progress_active", lambda *a, **k: None), \
+                 mock.patch.object(ws, "progress_done", lambda *a, **k: None), \
                  mock.patch.object(ws, "progress_stop", lambda *a, **k: None), \
                  mock.patch.object(ws, "close_all_drivers", lambda *a, **k: True), \
                  mock.patch.object(ws, "emit_progress", lambda *a, **k: None), \
@@ -365,6 +365,43 @@ class ParallelTests(unittest.TestCase):
         self.assertTrue(any(r.get("verdict") == "not_found" for r in results))
         text = out.getvalue()
         self.assertIn("Found", text)
+
+    def test_parallel_progress_counter_counts_finished_sites_from_one(self):
+        import contextlib
+        import re
+        import time
+        from unittest import mock
+        import modules.modules as mod
+        import modules.webscraper as ws
+        from modules.modules import scan_webscraper
+
+        entries = [
+            {"site": f"https://s{i}.test/u/", "errorMessage": "none"}
+            for i in range(6)
+        ]
+
+        def fake_check_task(task):
+            idx, entry, user, delay, fields = task
+            # Finish out of submission order on purpose.
+            time.sleep(0.02 if idx % 2 else 0.005)
+            url = entry["site"] + user
+            if idx == 2:
+                return idx, {"url": url, "found": True, "status": 200, "verdict": "found", "reason": "found"}
+            return idx, {"url": url, "found": False, "status": None, "verdict": "not_found", "reason": "not_found"}
+
+        out = io.StringIO()
+        with mock.patch.object(mod.json, "load", return_value=entries), \
+             mock.patch.object(ws, "_check_one", side_effect=fake_check_task), \
+             mock.patch.object(ws, "close_all_drivers", lambda *a, **k: True), \
+             contextlib.redirect_stdout(out):
+            results = scan_webscraper("olegi0001", skip_headers=True, workers=2)
+
+        lines = [line for line in out.getvalue().splitlines() if re.match(r"^\[\d+/6\] ", line)]
+        self.assertEqual(len(lines), 6)
+        counters = [int(line.split("/")[0][1:]) for line in lines]
+        self.assertEqual(counters, [1, 2, 3, 4, 5, 6])
+        self.assertTrue(all("workers=" not in line for line in lines))
+        self.assertEqual(len(results), 6)
 
 
 class ScanWebscraperTests(unittest.TestCase):
@@ -387,7 +424,8 @@ class ScanWebscraperTests(unittest.TestCase):
         out = io.StringIO()
         with mock.patch.object(webscraper, "check_site", side_effect=fake_check), \
              mock.patch.object(webscraper, "progress_start", lambda *a, **k: None), \
-             mock.patch.object(webscraper, "progress_set", lambda *a, **k: None), \
+             mock.patch.object(webscraper, "progress_active", lambda *a, **k: None), \
+             mock.patch.object(webscraper, "progress_done", lambda *a, **k: None), \
              mock.patch.object(webscraper, "progress_stop", lambda *a, **k: None), \
              mock.patch.object(webscraper, "emit_progress", lambda *a, **k: None), \
              contextlib.redirect_stdout(out):
@@ -502,32 +540,39 @@ class ReportTests(unittest.TestCase):
 
 
 class ProgressTests(unittest.TestCase):
-    def test_non_tty_prints_compact_line_per_site(self):
-        from modules.webscraper import progress_start, progress_set, progress_stop
+    def test_non_tty_prints_compact_line_per_finished_site(self):
+        from modules.webscraper import progress_start, progress_active, progress_done, progress_stop
         stream = io.StringIO()
         progress_start(308, stream=stream, tty=False)
         try:
-            progress_set(24, "https://example.com/olegi0001")
+            progress_active(1, "https://example.com/olegi0001")
+            progress_done(1, "https://example.com/olegi0001", found=False)
+            progress_done(2, "https://example.org/olegi0001", found=True)
         finally:
             progress_stop()
-        self.assertEqual(stream.getvalue(), "[24/308] https://example.com/olegi0001\n")
-        self.assertNotIn("Webscraper progress", stream.getvalue())
+        self.assertEqual(
+            stream.getvalue(),
+            "[1/308] https://example.com/olegi0001\n"
+            "[2/308] https://example.org/olegi0001\n",
+        )
+        self.assertNotIn("workers=", stream.getvalue())
         self.assertNotIn("\x1b", stream.getvalue())
 
-    def test_tty_spinner_is_erased_before_result_and_at_stop(self):
-        from modules.webscraper import progress_start, progress_set, progress_stop, emit_progress
+    def test_tty_spinner_counts_done_and_is_erased_before_result_and_at_stop(self):
+        from modules.webscraper import progress_start, progress_active, progress_done, progress_stop, emit_progress
         stream = _FakeTTY()
         progress_start(308, stream=stream, tty=True)
         try:
-            progress_set(24, "https://example.com/olegi0001")
-            emit_progress("[TIMEOUT] https://example.com/olegi0001")
-            progress_set(25, "https://example.com/other")
+            progress_active(24, "https://example.com/olegi0001")
+            emit_progress("[TIMEOUT] example.com - page load timed out")
+            progress_done(24, "https://example.com/olegi0001", found=True)
         finally:
             progress_stop()
         out = stream.getvalue()
-        self.assertNotIn("Webscraper progress", out)
-        self.assertIn("\r\x1b[K| [24/308] https://example.com/olegi0001", out)
-        self.assertIn("\r\x1b[K[TIMEOUT] https://example.com/olegi0001\n", out)
+        self.assertIn("\r\x1b[K| [0/308] 0% https://example.com/olegi0001", out)
+        self.assertIn("\r\x1b[K[TIMEOUT] example.com - page load timed out\n", out)
+        self.assertIn("\r\x1b[K| [1/308] 0% found 1 https://example.com/olegi0001", out)
+        self.assertNotIn("workers=", out)
         self.assertTrue(out.endswith("\r\x1b[K"))
 
     def test_progress_text_strips_ansi_and_clips_url(self):
@@ -538,6 +583,38 @@ class ProgressTests(unittest.TestCase):
         )
         self.assertEqual(_clip_progress_text("abcdefghij", 8), "abcde...")
         self.assertEqual(_clip_progress_text("short", 8), "short")
+
+    def test_dns_error_names_host_not_full_url(self):
+        from unittest import mock
+        import modules.webscraper as ws
+        messages = []
+        with mock.patch.object(ws, "_load", lambda url, delay: (None, "dns")), \
+             mock.patch.object(ws, "emit_progress", messages.append):
+            res = ws.check_site(
+                "https://forum.3dnews.ru/member.php?username=olegi0001",
+                "none", user="olegi0001",
+            )
+        self.assertEqual(res["reason"], "dns")
+        self.assertEqual(len(messages), 1)
+        self.assertIn("[DNS]", messages[0])
+        self.assertIn("forum.3dnews.ru - host not found", messages[0])
+        self.assertNotIn("Could not resolve", messages[0])
+        self.assertNotIn("username=", messages[0])
+
+    def test_shutdown_event_stops_check_without_loading(self):
+        from unittest import mock
+        import modules.modules as mod
+        import modules.webscraper as ws
+        ws.shutdown_event.clear()
+        try:
+            mod.handle_sigint(None, None)
+            self.assertTrue(ws.shutdown_event.is_set())
+            with mock.patch.object(ws, "_load") as load:
+                res = ws.check_site("https://example.com/olegi0001", "none", user="olegi0001")
+            self.assertEqual(res["reason"], "interrupted")
+            load.assert_not_called()
+        finally:
+            ws.shutdown_event.clear()
 
 
 if __name__ == "__main__":
