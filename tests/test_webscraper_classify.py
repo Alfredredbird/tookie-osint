@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from modules.webscraper import classify_page, dedupe_sites, canonical_site  # noqa: E402
+from modules.webscraper import classify_page, dedupe_sites, canonical_site, _is_transient_driver_error  # noqa: E402
 
 
 def page(title="", final="", main="", body="", source=""):
@@ -123,9 +123,100 @@ class ClassifyTests(unittest.TestCase):
         c_page = page(title="Gone", final=f"https://example.com/{CTRL}", main="This account doesn\u2019t exist here anymore.")
         self.assertEqual(classify_page(u_page, c_page, "This account doesn\u2019t exist", USER, CTRL), "not_found")
 
+    def test_404_title_with_empty_body_is_not_found(self):
+        # LottieFiles: title says 404, body empty (JS not rendered).
+        u = page(title="404 - Page Not Found | LottieFiles", final=f"https://lottiefiles.com/{USER}", main="", body="")
+        self.assertEqual(classify_page(u, None, "We couldn't find the page you're looking for.", USER, CTRL), "not_found")
+
+    def test_nick_substring_in_title_is_not_profile_evidence(self):
+        # Nick "ann" is a substring of "Announcements": must not read found.
+        chrome_pre = "search products community markets brokers more "
+        chrome_suf = " shared footer navigation links " * 40
+        u = page(title="Announcements - Site", final="https://example.com/ann",
+                 main=chrome_pre + "ann new release notes and upcoming maintenance schedule for this week" + chrome_suf)
+        c = page(title="Page not found - Site", final="https://example.com/zqx9k7m2w4p8t3v6",
+                 main=chrome_pre + "unknown coordinates sorry that page could not be located" + chrome_suf)
+        self.assertNotEqual(classify_page(u, c, "none", "ann", CTRL), "found")
+
+    def test_login_wall_with_nick_in_title_is_not_found(self):
+        chrome_pre = "members area site navigation "
+        chrome_suf = " shared footer navigation links " * 40
+        u = page(title=f"Log in to continue - {USER}", final=f"https://example.com/login?next=/{USER}",
+                 main=chrome_pre + f"sign in to access the account page for {USER} enter your email and password" + chrome_suf)
+        c = page(title="Page not found - Site", final=f"https://example.com/{CTRL}",
+                 main=chrome_pre + "the page you requested was not found on this server" + chrome_suf)
+        self.assertNotEqual(classify_page(u, c, "none", USER, CTRL), "found")
+
+    def test_russian_not_found_title_with_nick_is_not_found(self):
+        u = page(title=f"{USER} - Страница не найдена", final=f"https://example.ru/{USER}", main="")
+        self.assertEqual(classify_page(u, None, "none", USER, CTRL), "not_found")
+
+    def test_giphy_no_gifs_found_template_not_found(self):
+        # Giphy redirects an unknown username to /explore/<nick> and renders
+        # "no gifs found for <nick>" with rotating trending chips.
+        u = page(title="GIFs - Find & Share on GIPHY", final=f"https://giphy.com/explore/{USER}",
+                 main=f"domo kun sietey yuto explore {USER} gifs gifs stickers clips no gifs found for {USER}. try searching for stickers instead?")
+        c = page(title="GIFs - Find & Share on GIPHY", final=f"https://giphy.com/explore/{CTRL}",
+                 main=f"uefa euro argentinaflag explore {CTRL} gifs gifs stickers clips no gifs found for {CTRL}. try searching for stickers instead?")
+        self.assertEqual(classify_page(u, c, "Oops! There's nothing here.", USER, CTRL), "not_found")
+
+    def test_static_generic_title_real_profile_found(self):
+        # Site uses one static title for every page; the body carries the
+        # profile. Title equality alone must not hide the profile.
+        u = page(title="My Site", final=f"https://example.com/{USER}",
+                 main=f"{USER} profile page with real activity and followers joined 2020. " * 4)
+        c = page(title="My Site", final=f"https://example.com/{CTRL}",
+                 main="Sorry, this account does not exist. Go back to the home page and search. " * 4)
+        self.assertEqual(classify_page(u, c, "none", USER, CTRL), "found")
+
+    def test_profile_behind_shared_chrome_found(self):
+        # TradingView pattern: huge shared nav/footer makes raw similarity
+        # 0.93, but the title differs and the page-specific middle is
+        # different ("joined oct 30, 2020" vs "unknown coordinates").
+        chrome_pre = "search products community markets brokers more en get started "
+        chrome_suf = (" made by humans english select market data provided by ice data services "
+                      "select reference data provided by factset copyright 2026 factset research") * 6
+        u = page(title=f"{USER} - Trading Ideas and Scripts - TradingView", final=f"https://www.tradingview.com/u/{USER}/",
+                 main=chrome_pre + f"{USER} last seen followers 0 following 0 ideas 0 scripts 0 follow joined oct 30, 2020 ideas minds scripts no published ideas here yet see community ideas" + chrome_suf)
+        c = page(title="Page not found - TradingView", final=f"https://www.tradingview.com/u/{CTRL}/",
+                 main=chrome_pre + "unknown coordinates could you have found the void let us chart a safer course for home set course for home" + chrome_suf)
+        self.assertEqual(classify_page(u, c, "https://www.tnaflix.com/profile/bad-data", USER, CTRL), "found")
+
+    def test_instagram_shared_footer_found(self):
+        footer = (" afrikaans العربية čeština dansk deutsch ελληνικά english español فارسی suomi français "
+                  "עברית bahasa indonesia italiano 日本語 한국어 bahasa melayu norsk nederlands polski") * 8
+        u = page(title="Ivanov Oleg (@olegi0001) • Instagram photos and videos", final=f"https://www.instagram.com/{USER}",
+                 main=f"log in sign up {USER} 1 follower 0 following ivanov oleg meta about blog jobs help api privacy terms" + footer)
+        c = page(title="Profile isn't available • Instagram", final=f"https://www.instagram.com/{CTRL}",
+                 main="log in profile isn't available the link may be broken or the profile may have been removed sign up for instagram" + footer)
+        self.assertEqual(classify_page(u, c, "Sorry, this page isn't available.", USER, CTRL), "found")
+
+    def test_variable_nick_length_json_template_not_found(self):
+        # Mojang-style JSON error: after a fixed mask both answers are the
+        # same template even though the nick lengths differ.
+        u = page(title="", final=f"https://api.mojang.com/users/profiles/minecraft/{USER}",
+                 main=f'{{ "path" : "/users/profiles/minecraft/{USER}", "errormessage" : "couldn\'t find any profile with name {USER}" }}')
+        c = page(title="", final=f"https://api.mojang.com/users/profiles/minecraft/{CTRL}",
+                 main=f'{{ "path" : "/users/profiles/minecraft/{CTRL}", "errormessage" : "couldn\'t find any profile with name {CTRL}" }}')
+        self.assertEqual(classify_page(u, c, "Not Found", USER, CTRL), "not_found")
+
+    def test_not_found_title_blocks_shared_chrome_found(self):
+        chrome_pre = "search products community markets brokers more "
+        chrome_suf = " shared footer navigation links " * 30
+        u = page(title=f"{USER} - Page not found - Site", final=f"https://example.com/{USER}",
+                 main=chrome_pre + f"{USER} sorry the page you requested could not be located anywhere on this site today" + chrome_suf)
+        c = page(title="Not found - Site", final=f"https://example.com/{CTRL}",
+                 main=chrome_pre + "user not found try searching for another person on this site instead" + chrome_suf)
+        self.assertEqual(classify_page(u, c, "none", USER, CTRL), "not_found")
+
     def test_chrome_error_unknown(self):
         u = page(title="example.com", final=f"https://example.com/{USER}", main="This site can't be reached", source="ERR_NAME_NOT_RESOLVED")
         self.assertEqual(classify_page(u, None, "no such user", USER, CTRL), "unknown")
+
+    def test_transient_driver_error_markers(self):
+        self.assertTrue(_is_transient_driver_error("unknown error: net::ERR_INTERNET_DISCONNECTED"))
+        self.assertTrue(_is_transient_driver_error("chrome not reachable"))
+        self.assertFalse(_is_transient_driver_error("net::ERR_NAME_NOT_RESOLVED"))
 
 
 class DedupeTests(unittest.TestCase):
