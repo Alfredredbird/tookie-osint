@@ -65,7 +65,8 @@ def _safe_filename(user):
 # shutdown event
 shutdown_event = threading.Event()
 def handle_sigint(sig, frame):
-    print("\n[!] Interrupted, shutting down...")
+    # Only signal shutdown here: printing from a signal handler can collide
+    # with the progress-line lock. The message is printed in scan_webscraper.
     shutdown_event.set()
     # fixes webscrpe exit bug
     # sys.exit(0)
@@ -449,49 +450,64 @@ def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, u
     with open(sites_file, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    from modules.webscraper import canonical_site, check_site, dedupe_sites
+    from modules.webscraper import (
+        canonical_site,
+        check_site,
+        dedupe_sites,
+        emit_progress,
+        progress_set,
+        progress_start,
+        progress_stop,
+    )
 
     entries = dedupe_sites(data)
     results = []
     counts = {"found": 0, "not_found": 0, "unknown": 0}
+    checked = 0
 
-    for idx, entry in enumerate(entries, start=1):
-        site_url = entry.get("site", "")
-        canonical = canonical_site(site_url)
-        print(f"Webscraper progress: {idx}/{len(entries)} sites - {canonical + user}", flush=True)
-        error_message = entry.get("errorMessage", "No error message defined")
-        domain = canonical.replace("https://", "").replace("http://", "").split("/")[0].removeprefix("www.")
-        url = canonical + user
+    try:
+        progress_start(len(entries))
+        for idx, entry in enumerate(entries, start=1):
+            if shutdown_event.is_set():
+                break
+            site_url = entry.get("site", "")
+            canonical = canonical_site(site_url)
+            error_message = entry.get("errorMessage", "No error message defined")
+            domain = canonical.replace("https://", "").replace("http://", "").split("/")[0].removeprefix("www.")
+            url = canonical + user
 
-        site_fields = None
-        if field_configs:
-            # fields.json keys are bare domains, with one "www." exception
-            # upstream (www.artstation.com). Try the stripped domain first,
-            # then the full host.
-            host = canonical.replace("https://", "").replace("http://", "").split("/")[0]
-            site_fields = field_configs.get(domain) or field_configs.get(host)
+            site_fields = None
+            if field_configs:
+                # fields.json keys are bare domains, with one "www." exception
+                # upstream (www.artstation.com). Try the stripped domain first,
+                # then the full host.
+                host = canonical.replace("https://", "").replace("http://", "").split("/")[0]
+                site_fields = field_configs.get(domain) or field_configs.get(host)
 
-        if shutdown_event.is_set():
-            break
+            progress_set(idx, url)
+            if delay:
+                res = check_site(url, error_message, site_fields, allsites, delay, user=user, site_url=canonical)
+            else:
+                res = check_site(url, error_message, site_fields, allsites, user=user, site_url=canonical)
+            checked += 1
 
-        if delay:
-            res = check_site(url, error_message, site_fields, allsites, delay, user=user, site_url=canonical)
-        else:
-            res = check_site(url, error_message, site_fields, allsites, user=user, site_url=canonical)
+            if res and res.get("verdict") == "found":
+                counts["found"] += 1
+                results.append(res)
+            elif res and res.get("verdict") == "unknown":
+                counts["unknown"] += 1
+                results.append(res)
+            else:
+                counts["not_found"] += 1
 
-        if res and res.get("verdict") == "found":
-            counts["found"] += 1
-            results.append(res)
-        elif res and res.get("verdict") == "unknown":
-            counts["unknown"] += 1
-            results.append(res)
-        else:
-            counts["not_found"] += 1
+            if debug:
+                emit_progress(f"Expected error message: {error_message}")
+    finally:
+        progress_stop()
 
-        if debug:
-            print(f"Expected error message: {error_message}")
-
-    print(f"Webscraper: {counts['found']} found, {counts['not_found']} not found, {counts['unknown']} unknown ({len(entries)} sites checked)")
+    if shutdown_event.is_set():
+        print("\n[!] Interrupted, shutting down...")
+    print(f"Webscraper: {counts['found']} found, {counts['not_found']} not found, {counts['unknown']} unknown ({checked} sites checked)")
     return results
 
 def write_to_file(user, results, output_format):

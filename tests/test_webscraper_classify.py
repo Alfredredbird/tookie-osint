@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import os
 import sys
 import unittest
@@ -7,6 +8,11 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from modules.webscraper import classify_page, dedupe_sites, canonical_site, _is_transient_driver_error  # noqa: E402
+
+
+class _FakeTTY(io.StringIO):
+    def isatty(self):
+        return True
 
 
 def page(title="", final="", main="", body="", source=""):
@@ -249,6 +255,45 @@ class DedupeTests(unittest.TestCase):
     def test_canonical_only_for_aliases(self):
         self.assertEqual(canonical_site("https://www.roblox.com/user.aspx?username="), "https://www.roblox.com/user.aspx?username=")
         self.assertEqual(canonical_site("https://play.google.com/store/apps/developer?id="), "https://play.google.com/store/apps/developer?id=")
+
+
+class ProgressTests(unittest.TestCase):
+    def test_non_tty_prints_compact_line_per_site(self):
+        from modules.webscraper import progress_start, progress_set, progress_stop
+        stream = io.StringIO()
+        progress_start(308, stream=stream, tty=False)
+        try:
+            progress_set(24, "https://example.com/olegi0001")
+        finally:
+            progress_stop()
+        self.assertEqual(stream.getvalue(), "[24/308] https://example.com/olegi0001\n")
+        self.assertNotIn("Webscraper progress", stream.getvalue())
+        self.assertNotIn("\x1b", stream.getvalue())
+
+    def test_tty_spinner_is_erased_before_result_and_at_stop(self):
+        from modules.webscraper import progress_start, progress_set, progress_stop, emit_progress
+        stream = _FakeTTY()
+        progress_start(308, stream=stream, tty=True)
+        try:
+            progress_set(24, "https://example.com/olegi0001")
+            emit_progress("[TIMEOUT] https://example.com/olegi0001")
+            progress_set(25, "https://example.com/other")
+        finally:
+            progress_stop()
+        out = stream.getvalue()
+        self.assertNotIn("Webscraper progress", out)
+        self.assertIn("\r\x1b[K| [24/308] https://example.com/olegi0001", out)
+        self.assertIn("\r\x1b[K[TIMEOUT] https://example.com/olegi0001\n", out)
+        self.assertTrue(out.endswith("\r\x1b[K"))
+
+    def test_progress_text_strips_ansi_and_clips_url(self):
+        from modules.webscraper import _clean_progress_text, _clip_progress_text
+        self.assertEqual(
+            _clean_progress_text("https://x.test/\x1b[31m\nbad"),
+            "https://x.test/bad",
+        )
+        self.assertEqual(_clip_progress_text("abcdefghij", 8), "abcde...")
+        self.assertEqual(_clip_progress_text("short", 8), "short")
 
 
 if __name__ == "__main__":
