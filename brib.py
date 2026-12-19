@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 
 import argparse
+import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from modules.fancy import logo
@@ -234,7 +235,7 @@ for idx, user in enumerate(users, start=1):
     else:
         try:
             # Webscraper results used to be discarded here, so -o files stayed
-            # empty (upstream bug #113). Keep found+unknown for write_to_file.
+            # empty (upstream bug #113). Keep all verdicts for write_to_file.
             results = scan_webscraper(
                 user,
                 debug=debug,
@@ -249,12 +250,21 @@ for idx, user in enumerate(users, start=1):
         finally:
             close_driver()
     # makes restore point
-    make_restore(results, user)
- 
+    if not args.skiprestore:
+        make_restore(results, user)
+
     all_results[user] = results
 
     # write output per-user
-    write_to_file(user, results, output_format)
+    output_path = write_to_file(user, results, output_format)
+    if output_path:
+        abs_path = os.path.abspath(output_path)
+        home = os.path.expanduser("~")
+        if abs_path == home or abs_path.startswith(home + os.sep):
+            output_path = "~" + abs_path[len(home):]
+        else:
+            output_path = abs_path
+        print(f"Results: {output_path}")
 
 print("    ==============================================")
 print("Scan done!")
