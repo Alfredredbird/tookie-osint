@@ -694,7 +694,7 @@ def _load(url, delay):
                 # connection can drop. A fresh driver restores it; retry the
                 # same URL once instead of reporting a fake driver failure for
                 # the rest of the list.
-                emit_progress(f"[DRIVER] {host} - restarting Chrome ({short})")
+                emit_progress(f"[DRIVER] {host} - browser error; restarting browser ({short})")
                 _restart_driver()
                 drv = get_driver()
                 continue
@@ -736,7 +736,7 @@ def _load(url, delay):
                 if shutdown_event.is_set():
                     return None, "interrupted"
                 if attempt == 0:
-                    emit_progress(f"[TIMEOUT] {host} - retrying with fresh Chrome")
+                    emit_progress(f"[TIMEOUT] {host} - page did not load; restarting browser and retrying once")
                     _restart_driver()
                     drv = get_driver()
                     continue
@@ -989,7 +989,7 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
         elif err_kind == "connection":
             emit_progress(f"{yel}[REFUSED]{reset} {host} - connection refused")
         elif err_kind == "timeout":
-            emit_progress(f"{yel}[TIMEOUT]{reset} {host} - page load timed out")
+            emit_progress(f"{yel}[TIMEOUT]{reset} {host} - page still did not load; skipped")
         # driver errors are already printed once in _load with their detail
         return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": err_kind or "load_error"}
 

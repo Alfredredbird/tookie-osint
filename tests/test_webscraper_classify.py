@@ -521,10 +521,13 @@ class ReportTests(unittest.TestCase):
         orig_restart = mod._restart_driver
         orig_snapshot = mod._page_snapshot
         orig_sleep = mod.time.sleep
+        orig_emit = mod.emit_progress
+        messages = []
         mod.get_driver = lambda: mod.driver
         mod._restart_driver = lambda: calls.__setitem__("restarts", calls["restarts"] + 1)
         mod._page_snapshot = lambda: dict(good) if calls["gets"] >= 2 else dict(bad)
         mod.time.sleep = lambda _s: None
+        mod.emit_progress = messages.append
         mod.driver = _FakeDriver()
         try:
             page, err = mod._load("https://example.com/olegi0001", 2)
@@ -533,10 +536,13 @@ class ReportTests(unittest.TestCase):
             mod._restart_driver = orig_restart
             mod._page_snapshot = orig_snapshot
             mod.time.sleep = orig_sleep
+            mod.emit_progress = orig_emit
         self.assertEqual(err, "")
         self.assertIsNotNone(page)
         self.assertEqual(calls["gets"], 2)
         self.assertEqual(calls["restarts"], 1)
+        self.assertTrue(any("restarting browser and retrying once" in m for m in messages))
+        self.assertFalse(any("fresh Chrome" in m for m in messages))
 
 
 class ProgressTests(unittest.TestCase):
@@ -600,6 +606,17 @@ class ProgressTests(unittest.TestCase):
         self.assertIn("forum.3dnews.ru - host not found", messages[0])
         self.assertNotIn("Could not resolve", messages[0])
         self.assertNotIn("username=", messages[0])
+
+    def test_final_timeout_message_says_skipped(self):
+        from unittest import mock
+        import modules.webscraper as ws
+        messages = []
+        with mock.patch.object(ws, "_load", lambda url, delay: (None, "timeout")), \
+             mock.patch.object(ws, "emit_progress", messages.append):
+            res = ws.check_site("https://hubpages.com/olegi0001", "none", user="olegi0001")
+        self.assertEqual(res["reason"], "timeout")
+        self.assertEqual(len(messages), 1)
+        self.assertIn("hubpages.com - page still did not load; skipped", messages[0])
 
     def test_shutdown_event_stops_check_without_loading(self):
         from unittest import mock
