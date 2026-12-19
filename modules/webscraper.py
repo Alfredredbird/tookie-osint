@@ -7,6 +7,7 @@ from colorama import Fore
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from urllib3.exceptions import ReadTimeoutError
+from urllib3.exceptions import HTTPError as Urllib3HTTPError
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.chrome.options import Options
 from selenium.common.exceptions import TimeoutException
@@ -125,14 +126,25 @@ def _normalize(text):
     return re.sub(r"\s+", " ", text).strip().lower()
 
 
-def _mask(text, name):
-    if not text or not name:
-        return text or ""
-    pattern = re.compile(
+def _nick_pattern(name):
+    return re.compile(
         r"(?<![A-Za-z0-9._-])" + re.escape(name) + r"(?![A-Za-z0-9._-])",
         re.IGNORECASE,
     )
-    return pattern.sub("*" * len(name), text)
+
+
+def _has_nick(text, name):
+    if not text or not name:
+        return False
+    return bool(_nick_pattern(name).search(text))
+
+
+def _mask(text, name):
+    if not text or not name:
+        return text or ""
+    # Fixed-length token: slug templates with nicks of different lengths
+    # (JSON errors, "<nick> - Site" titles) must compare equal after masking.
+    return _nick_pattern(name).sub("[user]", text)
 
 
 def main_text(page):
@@ -181,19 +193,165 @@ def is_chrome_error(page):
     return any(marker in source for marker in CHROME_ERROR_MARKERS)
 
 
+def _title_says_not_found(title):
+    text = _normalize(title or "")
+    return any(
+        marker in text
+        for marker in (
+            "page not found",
+            "page cannot be found",
+            "page could not be found",
+            "page isn't available",
+            "user not found",
+            "profile not found",
+            "account not found",
+            "unknown profile",
+            "profile isn't available",
+            "profile is not available",
+            "doesn't exist",
+            "does not exist",
+            "no such user",
+            "not found (#404)",
+            "error 404",
+            "404 error",
+            "404 not found",
+            "couldn't find this account",
+            "couldn't find that page",
+            "couldn't find the page",
+            "channel not found",
+            "page is gone",
+            "page has gone",
+            "this page doesn't exist",
+            "this page does not exist",
+            # RU / UA / DE / FR / ES / IT / PT / CZ / PL error titles
+            "страница не найдена",
+            "пользователь не найден",
+            "профиль не найден",
+            "аккаунт не найден",
+            "не существует",
+            "ошибка 404",
+            "сторінка не знайдена",
+            "seite nicht gefunden",
+            "benutzer nicht gefunden",
+            "profil nicht gefunden",
+            "existiert nicht",
+            "fehler 404",
+            "page introuvable",
+            "utilisateur introuvable",
+            "profil introuvable",
+            "n'existe pas",
+            "erreur 404",
+            "página no encontrada",
+            "pagina no encontrada",
+            "usuario no encontrado",
+            "perfil no encontrado",
+            "no existe",
+            "error 404",
+            "pagina non trovata",
+            "utente non trovato",
+            "profilo non trovato",
+            "non esiste",
+            "página não encontrada",
+            "usuário não encontrado",
+            "perfil não encontrado",
+            "não existe",
+            "stránka nenalezena",
+            "stránka nebyla nalezena",
+            "uživatel nenalezen",
+            "neexistuje",
+            "strona nie znaleziona",
+            "nie znaleziono",
+            "użytkownik nie istnieje",
+        )
+    )
+
+
+def _text_says_not_found(text):
+    t = _normalize(text or "")
+    if _title_says_not_found(t):
+        return True
+    return any(
+        marker in t
+        for marker in (
+            "no results found",
+            "no results for",
+            "no gifs found",
+            "no posts found",
+            "no users found",
+            "no user found",
+            "no profile found",
+            "no accounts found",
+            "nothing found",
+            "couldn't find",
+            "could not find",
+            "cannot find",
+            "no such account",
+            "there's nothing here",
+            "no data found",
+        )
+    )
+
+
+def _title_says_auth(title):
+    text = _normalize(title or "")
+    return any(
+        marker in text
+        for marker in ("log in", "login", "sign in", "sign up", "register", "create account", "authentication")
+    )
+
+
+def _core_after_shared_chrome(a, b):
+    """Similarity of the middle left after stripping common prefix/suffix.
+
+    Large sites repeat the same nav/footer/consent chrome across all pages;
+    raw similarity stays high even when the actual profile differs. Removing
+    the longest common prefix and suffix isolates the page-specific part.
+    Returns (similarity, len(middle_a), len(middle_b)).
+    """
+    if not a and not b:
+        return 1.0, 0, 0
+    if not a or not b:
+        return 0.0, len(a), len(b)
+    limit = min(len(a), len(b))
+    pre = 0
+    while pre < limit and a[pre] == b[pre]:
+        pre += 1
+    max_suf = min(len(a) - pre, len(b) - pre)
+    suf = 0
+    while suf < max_suf and a[len(a) - 1 - suf] == b[len(b) - 1 - suf]:
+        suf += 1
+    mid_a = a[pre:len(a) - suf if suf else len(a)]
+    mid_b = b[pre:len(b) - suf if suf else len(b)]
+    return similarity(mid_a, mid_b), len(mid_a), len(mid_b)
+
+
+def _page_url_key(url):
+    parsed = urlparse(url or "")
+    host = (parsed.hostname or "").lower()
+    for prefix in ("www.", "m."):
+        if host.startswith(prefix):
+            host = host[len(prefix):]
+            break
+    path = unquote(parsed.path or "").rstrip("/")
+    return host, path
+
+
+def _same_page_url(requested, final):
+    return bool(requested and final) and _page_url_key(requested) == _page_url_key(final)
+
+
 def _nick_in_location(url, user):
     if not url or not user:
         return True
     parsed = urlparse(url)
-    location = unquote(parsed.netloc + parsed.path).lower()
-    return user.lower() in location
+    location = unquote(parsed.netloc + parsed.path)
+    return _has_nick(location, user)
 
 
 def _nick_in_heading(page, user):
-    title = (page.get("title") or "").lower()
-    if user.lower() in title:
+    if _has_nick(page.get("title") or "", user):
         return True
-    return user.lower() in _normalize(main_text(page)[:500])
+    return _has_nick(_normalize(main_text(page)[:500]), user)
 
 
 def classify_page(user_page, control_page, message, user, control_user=CONTROL_USER):
@@ -206,10 +364,19 @@ def classify_page(user_page, control_page, message, user, control_user=CONTROL_U
     if user_page is None or is_chrome_error(user_page) or is_blocked(user_page):
         return "unknown"
 
+    # An explicit 404 / "user not found" title is the site's error page even
+    # when its body needs JS or stays empty (LottieFiles served an empty body
+    # with title "404 - Page Not Found").
+    if _title_says_not_found(user_page.get("title", "")):
+        return "not_found"
+
     err = (message or "").strip()
     err_usable = err.lower() not in ("", "none", "no error message defined")
     user_text = _normalize(main_text(user_page))
     user_source = _normalize(user_page.get("source", ""))
+
+    if _text_says_not_found(user_text):
+        return "not_found"
 
     if err_usable and err.lower() in user_text:
         return "not_found"
@@ -248,16 +415,18 @@ def classify_page(user_page, control_page, message, user, control_user=CONTROL_U
             return "not_found"
     masked_user = _mask(user_text, user)
     masked_control = _mask(control_text, control_user)
-
-    # Identical site title on both sides: the site served its generic shell
-    # (home page, search page, generic error) for both nicks. A real profile
-    # title carries the nick or the display name and differs from control.
-    if _normalize(user_page.get("title", "")) and _normalize(user_page.get("title", "")) == _normalize(control_page.get("title", "")):
-        return "not_found"
-
     sim = similarity(masked_user, masked_control)
     title_sim = similarity(_mask(_normalize(user_page.get("title", "")), user),
                            _mask(_normalize(control_page.get("title", "")), control_user))
+
+    # Identical non-empty site title on both sides with a similar body: the
+    # site served its generic shell (home page, search page, generic error)
+    # for both nicks. A real profile whose site uses a static generic title
+    # differs in the body (sim well below 0.70) and is not condemned here.
+    user_title_norm = _normalize(user_page.get("title", ""))
+    control_title_norm = _normalize(control_page.get("title", ""))
+    if user_title_norm and user_title_norm == control_title_norm and sim >= 0.70:
+        return "not_found"
 
     # Same rendered shell as the impossible nick: soft-404, login wall,
     # invite-only page, or template built from the URL slug. Very short
@@ -266,6 +435,25 @@ def classify_page(user_page, control_page, message, user, control_user=CONTROL_U
     if masked_user and masked_user == masked_control and title_sim >= 0.90:
         # Byte-identical visible text after masking the nick: same page.
         return "not_found"
+
+    # Real profile behind a large shared site chrome (nav/footer/consent):
+    # raw similarity stays high (TradingView 0.93, Instagram 0.84), but the
+    # title differs from the control and the text left after stripping the
+    # shared prefix/suffix is unmistakably different. Twitch-style slug error
+    # templates have equal masked titles, so they never reach this branch.
+    if (
+        user
+        and _has_nick(user_page.get("title", ""), user)
+        and not _title_says_not_found(user_page.get("title", ""))
+        and not _title_says_auth(user_page.get("title", ""))
+        and _nick_in_location(user_page.get("final", ""), user)
+        and title_sim < 0.80
+        and len(masked_user) >= 80
+    ):
+        core_sim, mid_user_len, mid_control_len = _core_after_shared_chrome(masked_user, masked_control)
+        if mid_user_len >= 40 and mid_control_len >= 20 and core_sim < 0.55:
+            return "found"
+
     if sim >= 0.98 and title_sim >= 0.90 and len(masked_user) >= 80:
         return "not_found"
     if sim >= 0.90 and len(masked_user) >= 200:
@@ -388,45 +576,102 @@ def _page_snapshot(delay=None):
 LOAD_TIMEOUT_SECONDS = 12
 
 
+def _is_transient_driver_error(message):
+    text = (message or "").lower()
+    return any(
+        marker in text
+        for marker in (
+            "err_internet_disconnected",
+            "disconnected",
+            "chrome not reachable",
+            "invalid session",
+            "session deleted",
+            "timed out receiving message from renderer",
+            "target window already closed",
+            "not connected to devtools",
+            "failed to start chrome",
+        )
+    )
+
+
+def _restart_driver():
+    global driver
+    if driver is not None:
+        try:
+            driver.quit()
+        except Exception:
+            pass
+        driver = None
+    get_driver()
+
+
 def _load(url, delay):
     """Load url, poll for rendered text, return (page, error_kind)."""
     # The shared driver is created lazily by get_driver(); _load and
     # control_page_for must never assume a previous check_site created it.
     get_driver()
-    try:
-        driver.set_page_load_timeout(LOAD_TIMEOUT_SECONDS)
-        driver.get(url)
-    except TimeoutException:
-        return None, "timeout"
-    except ReadTimeoutError:
-        return None, "timeout"
-    except WebDriverException as e:
-        msg = str(e)
-        if "ERR_NAME_NOT_RESOLVED" in msg:
-            return None, "dns"
-        if "ERR_CONNECTION_REFUSED" in msg:
-            return None, "connection"
-        return None, "driver"
+    for attempt in (0, 1):
+        timed_out = False
+        try:
+            driver.set_page_load_timeout(LOAD_TIMEOUT_SECONDS)
+            driver.get(url)
+        except (TimeoutException, ReadTimeoutError):
+            # The page is often already rendered and only trackers keep the
+            # load event pending. Stop loading and classify the snapshot
+            # instead of discarding the whole site.
+            timed_out = True
+            try:
+                driver.execute_script("window.stop();")
+            except Exception:
+                pass
+        except (WebDriverException, Urllib3HTTPError) as e:
+            msg = str(e)
+            if "ERR_NAME_NOT_RESOLVED" in msg:
+                return None, "dns"
+            if "ERR_CONNECTION_REFUSED" in msg:
+                return None, "connection"
+            if attempt == 0 and (
+                isinstance(e, Urllib3HTTPError) or _is_transient_driver_error(msg)
+            ):
+                # Long headless Chrome sessions can lose their network stack
+                # (ERR_INTERNET_DISCONNECTED on every site) or the chromedriver
+                # connection can drop. A fresh driver restores it; retry the
+                # same URL once instead of reporting a fake driver failure for
+                # the rest of the list.
+                _restart_driver()
+                continue
+            return None, "driver"
 
-    # Wait for rendered text to stabilize instead of one fixed sleep: SPA
-    # shells swap content a second or two after navigation, and classifying
-    # a mid-swap snapshot poisons both the verdict and the control cache.
-    # Two equal snapshots 0.7s apart mean the page stopped changing.
-    deadline = time.time() + max(delay or 0, 10)
-    page = _page_snapshot()
-    last_text = _normalize(main_text(page))
-    stable_since = time.time() if len(last_text) >= 40 else None
-    while time.time() < deadline:
-        time.sleep(0.7)
+        # Wait for rendered text to stabilize instead of one fixed sleep: SPA
+        # shells swap content a second or two after navigation, and classifying
+        # a mid-swap snapshot poisons both the verdict and the control cache.
+        # Two equal snapshots 0.7s apart mean the page stopped changing.
+        deadline = time.time() + (3 if timed_out else max(delay or 0, 10))
         page = _page_snapshot()
-        text_now = _normalize(main_text(page))
-        if len(text_now) >= 40 and text_now == last_text:
-            if stable_since is not None and time.time() - stable_since >= 0.7:
-                break
-        else:
-            stable_since = time.time() if len(text_now) >= 40 else None
-        last_text = text_now
-    return page, ""
+        last_text = _normalize(main_text(page))
+        stable_since = time.time() if len(last_text) >= 40 else None
+        while time.time() < deadline:
+            time.sleep(0.7)
+            page = _page_snapshot()
+            text_now = _normalize(main_text(page))
+            if len(text_now) >= 40 and text_now == last_text:
+                if stable_since is not None and time.time() - stable_since >= 0.7:
+                    break
+            else:
+                stable_since = time.time() if len(text_now) >= 40 else None
+            last_text = text_now
+
+        if timed_out:
+            page["timed_out"] = True
+            usable = (
+                len(_normalize(main_text(page))) >= 40
+                and _same_page_url(url, page.get("final", ""))
+            )
+            if not usable:
+                _restart_driver()
+                return None, "timeout"
+        return page, ""
+    return None, "driver"
 
 
 # Cache of rendered control pages, keyed by canonical site template. A -U run
@@ -468,7 +713,12 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
     # render. Only ambiguous pages pay for the control fetch.
     control_page = None
     verdict = classify_page(page, None, message, user)
-    if verdict == "unknown" and (_normalize(main_text(page))):
+    if (
+        verdict == "unknown"
+        and _normalize(main_text(page))
+        and not is_blocked(page)
+        and not is_chrome_error(page)
+    ):
         control_url_base = site_url or ""
         if control_url_base:
             control_page = control_page_for(control_url_base)
