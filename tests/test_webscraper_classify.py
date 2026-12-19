@@ -4,7 +4,7 @@ import os
 import sys
 import unittest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from modules.webscraper import classify_page, dedupe_sites, canonical_site  # noqa: E402
 
@@ -66,10 +66,12 @@ class ClassifyTests(unittest.TestCase):
                  main="This profile has been removed from the service. Nothing to see here at all today.")
         self.assertEqual(classify_page(u, c, "none", USER, CTRL), "found")
 
-    def test_missing_control_with_heading_found(self):
+    def test_missing_control_with_heading_is_unknown(self):
+        # A heading carrying the nick is not enough without a control page:
+        # error templates are built from the slug. Found requires control.
         u = page(title=f"{USER} - Profile", final=f"https://example.com/{USER}",
                  main=f"{USER} public profile content that is genuinely different from any error page.")
-        self.assertEqual(classify_page(u, None, "no such user", USER, CTRL), "found")
+        self.assertEqual(classify_page(u, None, "no such user", USER, CTRL), "unknown")
 
     def test_missing_control_without_evidence_unknown(self):
         u = page(title="Loading", final=f"https://example.com/{USER}", main="Please wait while we load the page for you.")
@@ -91,6 +93,20 @@ class ClassifyTests(unittest.TestCase):
         u = page(title=f"{USER} - Twitch", final=f"https://www.twitch.tv/{USER}", main=banner + err + " Browse channels")
         c = page(title=f"{CTRL} - Twitch", final=f"https://www.twitch.tv/{CTRL}", main=err + " Browse channels")
         self.assertEqual(classify_page(u, c, err, USER, CTRL), "not_found")
+
+    def test_title_slug_alone_without_control_is_unknown(self):
+        # Error pages built from the URL slug put the nick in the title and
+        # first block. Without a control page that must never read as found.
+        u = page(title=f"{USER} - Twitch", final=f"https://www.twitch.tv/{USER}",
+                 main=f"cookies banner text and then {USER} sorry that content is unavailable here")
+        self.assertEqual(classify_page(u, None, "Sorry, that content is unavailable.", USER, CTRL), "unknown")
+
+    def test_identical_site_title_is_not_found(self):
+        # Generic shell (home/search) served for both nicks: same title.
+        shell = "Welcome to the archive. Search the history of the web. " * 6
+        u = page(title="Internet Archive: Digital Library", final=f"https://archive.org/details/@{USER}", main=shell)
+        c = page(title="Internet Archive: Digital Library", final=f"https://archive.org/details/@{CTRL}", main=shell)
+        self.assertEqual(classify_page(u, c, "cannot find account", USER, CTRL), "not_found")
 
     def test_chrome_error_unknown(self):
         u = page(title="example.com", final=f"https://example.com/{USER}", main="This site can't be reached", source="ERR_NAME_NOT_RESOLVED")

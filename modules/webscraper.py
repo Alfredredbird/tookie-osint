@@ -18,9 +18,7 @@ from selenium.webdriver.support import expected_conditions as EC
 driver = None
 _proxy = None
 
-# Accuracy fix: classify each rendered page against an
-# impossible-username control page instead of trusting HTTP 200 or the
-# stored error phrase alone.
+# Accuracy fix for the webscraper path (control-username comparison).
 
 # A username nobody can own. The deterministic value is not secret; it only has
 # to be long and random-looking enough that no site can have it registered.
@@ -220,10 +218,9 @@ def classify_page(user_page, control_page, message, user, control_user=CONTROL_U
             return "not_found"
 
     if control_page is None or is_chrome_error(control_page) or is_blocked(control_page):
-        # Without a trustworthy control page, only strong profile evidence in
-        # the user page itself can justify "found".
-        if _nick_in_heading(user_page, user) and (not err_usable or err.lower() not in user_source):
-            return "found"
+        # Without a trustworthy control page there is no safe "found": site
+        # error pages routinely put the slug in the title ("<nick> - Site")
+        # and in the first text block. Twitch shows exactly that pattern.
         return "unknown"
 
     control_text = _normalize(main_text(control_page))
@@ -242,6 +239,13 @@ def classify_page(user_page, control_page, message, user, control_user=CONTROL_U
             return "not_found"
     masked_user = _mask(user_text, user)
     masked_control = _mask(control_text, control_user)
+
+    # Identical site title on both sides: the site served its generic shell
+    # (home page, search page, generic error) for both nicks. A real profile
+    # title carries the nick or the display name and differs from control.
+    if _normalize(user_page.get("title", "")) and _normalize(user_page.get("title", "")) == _normalize(control_page.get("title", "")):
+        return "not_found"
+
     sim = similarity(masked_user, masked_control)
     title_sim = similarity(_mask(_normalize(user_page.get("title", "")), user),
                            _mask(_normalize(control_page.get("title", "")), control_user))
@@ -369,9 +373,16 @@ def _page_snapshot(delay=None):
     return {"title": title, "final": final, "source": source, "main": main, "body": body}
 
 
+LOAD_TIMEOUT_SECONDS = 20
+
+
 def _load(url, delay):
     """Load url, poll for rendered text, return (page, error_kind)."""
+    # The shared driver is created lazily by get_driver(); _load and
+    # control_page_for must never assume a previous check_site created it.
+    get_driver()
     try:
+        driver.set_page_load_timeout(LOAD_TIMEOUT_SECONDS)
         driver.get(url)
     except TimeoutException:
         return None, "timeout"
@@ -433,9 +444,14 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
             print(f"[TIMEOUT] {url}")
         return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": err_kind or "load_error"}
 
-    control_url_base = site_url or ""
-    control_page = control_page_for(control_url_base) if control_url_base else None
-    verdict = classify_page(page, control_page, message, user)
+    # Cheap verdicts first: a blocked or plainly-error page needs no second
+    # render. Only ambiguous pages pay for the control fetch.
+    verdict = classify_page(page, None, message, user)
+    if verdict == "unknown" and (_normalize(main_text(page))):
+        control_url_base = site_url or ""
+        if control_url_base:
+            control_page = control_page_for(control_url_base)
+            verdict = classify_page(page, control_page, message, user)
 
     if verdict == "found":
         print(f"[{Fore.GREEN}+{Fore.RESET}] {url}")
