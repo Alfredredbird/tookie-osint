@@ -414,32 +414,70 @@ def scan_site(entry, user, debug, skip_headers, user_agents, allsites=False, arg
 # file writing related functions
 def write_txt(user, results):
     safe_user = _safe_filename(user)
-    with open(f"{safe_user}.txt", "w") as f:
+    path = f"{safe_user}.txt"
+    with open(path, "w") as f:
         f.write(f"Tookie-OSINT {get_info()}\n\n")
         f.write("found url\n")
         for r in results:
             f.write(f"{str(r['found']).lower():<6} {r['url']}\n")
+    return path
 
 def write_csv(user, results):
     safe_user = _safe_filename(user)
-    with open(f"{safe_user}.csv", "w", newline="") as f:
+    path = f"{safe_user}.csv"
+    with open(path, "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["found", "url", "status"])
         for r in results:
             writer.writerow([r["found"], r["url"], r["status"]])
+    return path
 
 def write_json(user, results):
     safe_user = _safe_filename(user)
-    with open(f"{safe_user}.json", "w", encoding="utf-8") as f:
+    path = f"{safe_user}.json"
+    with open(path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
+    return path
+
+
+def format_webscraper_report(results, total=None):
+    """Final report block: found URLs, unknown reasons, not-found count."""
+    found = [r for r in results if r.get("verdict") == "found"]
+    unknown = [r for r in results if r.get("verdict") == "unknown"]
+    not_found = [r for r in results if r.get("verdict") == "not_found"]
+
+    lines = []
+    if found:
+        lines.append(f"Found ({len(found)}):")
+        for item in found:
+            lines.append(f"  {item.get('url', '')}")
+    else:
+        lines.append("Found: none")
+
+    if unknown:
+        reasons = {}
+        for item in unknown:
+            reason = item.get("reason") or "unknown"
+            reasons[reason] = reasons.get(reason, 0) + 1
+        breakdown = ", ".join(
+            f"{reason} {count}"
+            for reason, count in sorted(reasons.items(), key=lambda kv: (-kv[1], kv[0]))
+        )
+        lines.append(f"Unknown: {len(unknown)} ({breakdown})")
+    else:
+        lines.append("Unknown: 0")
+
+    lines.append(f"Not found: {len(not_found)}")
+    if total is not None and len(results) != total:
+        lines.append(f"Checked: {len(results)}/{total} sites")
+    return "\n".join(lines)
 
 
 def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, user_agents=None, delay=None,allsites=False):
     """
     Render sites.json templates through the webscraper and classify each one
-    as found / not_found / unknown. Returns the found+unknown results so the
-    caller can write them to the output file (upstream bug: -W results were
-    printed but never returned, so -o files stayed empty).
+    as found / not_found / unknown. Returns every classified result (one per
+    site) so -o files are complete; upstream discarded -W results (bug #113).
     """
     if user_agents is None:
         user_agents = []
@@ -462,8 +500,6 @@ def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, u
 
     entries = dedupe_sites(data)
     results = []
-    counts = {"found": 0, "not_found": 0, "unknown": 0}
-    checked = 0
 
     try:
         progress_start(len(entries))
@@ -492,13 +528,19 @@ def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, u
             checked += 1
 
             if res and res.get("verdict") == "found":
-                counts["found"] += 1
                 results.append(res)
             elif res and res.get("verdict") == "unknown":
-                counts["unknown"] += 1
                 results.append(res)
             else:
-                counts["not_found"] += 1
+                results.append(
+                    {
+                        "url": url,
+                        "found": False,
+                        "status": None,
+                        "verdict": "not_found",
+                        "reason": "not_found",
+                    }
+                )
 
             if debug:
                 emit_progress(f"Expected error message: {error_message}")
@@ -507,16 +549,17 @@ def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, u
 
     if shutdown_event.is_set():
         print("\n[!] Interrupted, shutting down...")
-    print(f"Webscraper: {counts['found']} found, {counts['not_found']} not found, {counts['unknown']} unknown ({checked} sites checked)")
+    print(format_webscraper_report(results, total=len(entries)))
     return results
 
 def write_to_file(user, results, output_format):
     if output_format == "txt":
-        write_txt(user, results)
+        return write_txt(user, results)
     elif output_format == "csv":
-        write_csv(user, results)
+        return write_csv(user, results)
     elif output_format == "json":
-        write_json(user, results)
+        return write_json(user, results)
+    return None
 
 def check_update():
     

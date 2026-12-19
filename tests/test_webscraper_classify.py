@@ -257,6 +257,34 @@ class DedupeTests(unittest.TestCase):
         self.assertEqual(canonical_site("https://play.google.com/store/apps/developer?id="), "https://play.google.com/store/apps/developer?id=")
 
 
+class ReportTests(unittest.TestCase):
+    def test_report_lists_found_unknown_reasons_and_not_found(self):
+        from modules.modules import format_webscraper_report
+        results = [
+            {"url": "https://a.test/u", "found": True, "verdict": "found", "status": 200},
+            {"url": "https://b.test/u", "found": False, "verdict": "not_found", "status": None, "reason": "not_found"},
+            {"url": "https://c.test/u", "found": False, "verdict": "unknown", "status": None, "reason": "blocked"},
+            {"url": "https://d.test/u", "found": False, "verdict": "unknown", "status": None, "reason": "dns"},
+            {"url": "https://e.test/u", "found": False, "verdict": "unknown", "status": None, "reason": "blocked"},
+        ]
+        report = format_webscraper_report(results, total=5)
+        self.assertEqual(
+            report.splitlines(),
+            [
+                "Found (1):",
+                "  https://a.test/u",
+                "Unknown: 3 (blocked 2, dns 1)",
+                "Not found: 1",
+            ],
+        )
+
+    def test_report_shows_checked_count_when_interrupted(self):
+        from modules.modules import format_webscraper_report
+        report = format_webscraper_report([], total=308)
+        self.assertIn("Found: none", report)
+        self.assertIn("Checked: 0/308 sites", report)
+
+
 class ProgressTests(unittest.TestCase):
     def test_non_tty_prints_compact_line_per_site(self):
         from modules.webscraper import progress_start, progress_set, progress_stop
