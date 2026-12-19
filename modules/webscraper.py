@@ -35,6 +35,9 @@ def _color_enabled(stream=None):
 
 driver = None
 _proxy = None
+_thread_local = threading.local()
+_drivers = []
+_drivers_lock = threading.Lock()
 
 # Accuracy fix for the webscraper path (control-username comparison).
 
@@ -117,7 +120,9 @@ def set_driver_proxy(proxy):
 
 def get_driver():
     global driver
-    if driver is None:
+    # One Chrome per thread: parallel -W workers never share a driver.
+    existing = getattr(_thread_local, "driver", None)
+    if existing is None:
         options = Options()
         if _proxy:
             options.add_argument(f"--proxy-server={_proxy}")
@@ -131,9 +136,14 @@ def get_driver():
         options.add_experimental_option("excludeSwitches", ["enable-automation"])
         options.add_experimental_option("useAutomationExtension", False)
 
-        driver = webdriver.Chrome(options=options)
-        driver.set_page_load_timeout(10)
-    return driver
+        drv = webdriver.Chrome(options=options)
+        drv.set_page_load_timeout(10)
+        with _drivers_lock:
+            _drivers.append(drv)
+        _thread_local.driver = drv
+        driver = drv
+        return drv
+    return getattr(_thread_local, "driver", driver)
 
 
 def _normalize(text):
@@ -562,26 +572,27 @@ def extract_fields(driver, site_config):
 
 
 def _page_snapshot(delay=None):
+    drv = get_driver()
     title = ""
     final = ""
     source = ""
     main = ""
     body = ""
     try:
-        title = driver.title or ""
+        title = drv.title or ""
     except Exception:
         pass
     try:
-        final = driver.current_url or ""
+        final = drv.current_url or ""
     except Exception:
         pass
     try:
-        source = driver.page_source or ""
+        source = drv.page_source or ""
     except Exception:
         source = ""
     for tag, key in (("main", "main"), ("body", "body")):
         try:
-            els = driver.find_elements(By.TAG_NAME, tag)
+            els = drv.find_elements(By.TAG_NAME, tag)
             text = els[0].text if els else ""
         except Exception:
             text = ""
@@ -621,33 +632,26 @@ def _driver_error_text(message, limit=120):
 
 
 def _restart_driver():
-    global driver
-    if driver is not None:
-        try:
-            driver.quit()
-        except Exception:
-            pass
-        driver = None
+    close_driver()
     get_driver()
 
 
 def _load(url, delay):
     """Load url, poll for rendered text, return (page, error_kind)."""
-    # The shared driver is created lazily by get_driver(); _load and
-    # control_page_for must never assume a previous check_site created it.
-    get_driver()
+    # Each worker thread owns its Chrome (get_driver is thread-local).
+    drv = get_driver()
     for attempt in (0, 1):
         timed_out = False
         try:
-            driver.set_page_load_timeout(LOAD_TIMEOUT_SECONDS)
-            driver.get(url)
+            drv.set_page_load_timeout(LOAD_TIMEOUT_SECONDS)
+            drv.get(url)
         except (TimeoutException, ReadTimeoutError):
             # The page is often already rendered and only trackers keep the
             # load event pending. Stop loading and classify the snapshot
             # instead of discarding the whole site.
             timed_out = True
             try:
-                driver.execute_script("window.stop();")
+                drv.execute_script("window.stop();")
             except Exception:
                 pass
         except (WebDriverException, Urllib3HTTPError) as e:
@@ -667,6 +671,7 @@ def _load(url, delay):
                 # the rest of the list.
                 emit_progress(f"[DRIVER] restarting Chrome after: {short}")
                 _restart_driver()
+                drv = get_driver()
                 continue
             emit_progress(f"[DRIVER ERROR] {short} :: {url}")
             return None, "driver"
@@ -700,6 +705,7 @@ def _load(url, delay):
                 if attempt == 0:
                     emit_progress(f"[TIMEOUT] retrying with fresh Chrome: {url}")
                     _restart_driver()
+                    drv = get_driver()
                     continue
                 _restart_driver()
                 return None, "timeout"
@@ -707,16 +713,26 @@ def _load(url, delay):
     return None, "driver"
 
 
-# Cache of rendered control pages, keyed by canonical site template. A -U run
-# scans many usernames against the same list; the control page does not change.
+# Cache of rendered control pages, keyed by canonical site template.
+# Controls are keyed per worker thread in parallel mode so two workers
+# never render the same control concurrently; sequential mode still
+# benefits from the process-wide cache.
 _control_cache = {}
+_control_cache_lock = threading.Lock()
+
+
+def _control_cache_key(site_url):
+    return (threading.get_ident(), site_url)
 
 
 def control_page_for(site_url):
-    if site_url in _control_cache:
-        return _control_cache[site_url]
+    key = _control_cache_key(site_url)
+    with _control_cache_lock:
+        if key in _control_cache:
+            return _control_cache[key]
     page, _err = _load(site_url + CONTROL_USER, 2)
-    _control_cache[site_url] = page
+    with _control_cache_lock:
+        _control_cache[key] = page
     return page
 
 
@@ -767,6 +783,7 @@ class _ProgressLine:
         self._frame = 0
         self._drawn = False
         self._stopped = False
+        self._workers = 0
         if self._tty:
             self._thread = threading.Thread(target=self._run, daemon=True)
             self._thread.start()
@@ -778,9 +795,19 @@ class _ProgressLine:
         avail = max(8, columns - len(counter) - 3)
         return f"{counter} {_clip_progress_text(url, avail)}"
 
+    def set_workers(self, n):
+        if not self._tty:
+            return
+        with self._lock:
+            self._workers = max(0, int(n))
+
+    def _workers_suffix(self):
+        workers = getattr(self, "_workers", 0)
+        return f" workers={workers}" if workers > 1 else ""
+
     def _draw_locked(self):
         frame = self.FRAMES[self._frame % len(self.FRAMES)]
-        self._stream.write(f"\r\x1b[K{frame} {self._base}")
+        self._stream.write(f"\r\x1b[K{frame} {self._base}{self._workers_suffix()}")
         self._stream.flush()
         self._drawn = True
 
@@ -858,6 +885,11 @@ def progress_stop():
         current.stop()
 
 
+def progress_set_workers(n):
+    if _progress is not None:
+        _progress.set_workers(n)
+
+
 def emit_progress(*args, **kwargs):
     if _progress is not None:
         _progress.emit(*args, **kwargs)
@@ -915,7 +947,7 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
         emit_progress(f"[{tag}] {url}")
         result = {"url": url, "found": True, "status": 200, "verdict": "found"}
         if field_config:
-            extracted = extract_fields(driver, field_config)
+            extracted = extract_fields(get_driver(), field_config)
             found_fields = {k: v for k, v in extracted.items() if v is not None}
             if found_fields:
                 cyan = Fore.CYAN if color else ""
@@ -942,8 +974,106 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
     return None
 
 
+def _site_host_key(site_url):
+    parsed = urlparse(site_url or "")
+    host = (parsed.hostname or "").lower()
+    if host.startswith("www."):
+        host = host[4:]
+    return host
+
+
+_host_locks = {}
+_host_locks_guard = threading.Lock()
+
+
+def _host_lock(host_key):
+    with _host_locks_guard:
+        lock = _host_locks.get(host_key)
+        if lock is None:
+            lock = threading.Lock()
+            _host_locks[host_key] = lock
+        return lock
+
+
+def _check_one(task):
+    """Worker entry: check one site under its host lock, own Chrome only."""
+    idx, entry, user, delay, field_config = task
+    canonical = canonical_site(entry.get("site", ""))
+    error_message = entry.get("errorMessage", "No error message defined")
+    url = canonical + user
+    with _host_lock(_site_host_key(canonical)):
+        res = check_site(
+            url, error_message, field_config, False, delay,
+            user=user, site_url=canonical,
+        )
+    if res is None:
+        return idx, {
+            "url": url, "found": False, "status": None,
+            "verdict": "not_found", "reason": "not_found",
+        }
+    if res.get("verdict") == "found":
+        res.setdefault("reason", "found")
+    return idx, res
+
+
+def _run_one_site(task):
+    idx, entry, user, delay = task
+    site_url = entry.get("site", "")
+    canonical = canonical_site(site_url)
+    error_message = entry.get("errorMessage", "No error message defined")
+    url = canonical + user
+    domain = canonical.replace("https://", "").replace("http://", "").split("/")[0].removeprefix("www.")
+    host = canonical.replace("https://", "").replace("http://", "").split("/")[0]
+    return idx, url, domain, host, canonical, error_message
+
+
+def _worker_init(proxy):
+    from modules.webscraper import set_driver_proxy
+    set_driver_proxy(proxy)
+
+
+def _quit_driver_object(driver_obj, timeout=5):
+    if driver_obj is None:
+        return True
+    done = threading.Event()
+
+    def _quit():
+        try:
+            driver_obj.quit()
+        except Exception:
+            pass
+        finally:
+            done.set()
+
+    threading.Thread(target=_quit, daemon=True).start()
+    return done.wait(timeout)
+
+
 def close_driver():
     global driver
-    if driver is not None:
-        driver.quit()
-        driver = None
+    drv = getattr(_thread_local, "driver", driver)
+    if drv is None:
+        return
+    _thread_local.driver = None
+    driver = None
+    with _drivers_lock:
+        if drv in _drivers:
+            _drivers.remove(drv)
+    _quit_driver_object(drv, timeout=5)
+
+
+def close_all_drivers(timeout=5):
+    global driver
+    with _drivers_lock:
+        drivers = list(_drivers)
+        _drivers.clear()
+    _thread_local.driver = None
+    driver = None
+    ok = True
+    for drv in drivers:
+        ok = _quit_driver_object(drv, timeout=timeout) and ok
+    return ok
+
+
+def close_driver_with_timeout(timeout=5):
+    return _quit_driver_object(getattr(_thread_local, "driver", driver), timeout=timeout)

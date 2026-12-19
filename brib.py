@@ -139,13 +139,11 @@ if args.userfile and not users:
 if args.webui:
     parser.error("-WU/--webui is not yet implemented. Please use -W/--webscraper instead.")
 
-# makes sure threads is not used with the webscraper
-if args.webscraper and args.threads != parser.get_default("threads"):
-    parser.print_help()
-    parser.exit(
-        status=1,
-        message="\n[!] Error: -W (webscraper) cannot be used with -t (threads)\n",
-    )
+# makes sure threads means workers for BOTH modes now: HTTP threads use
+# ThreadPoolExecutor, -W threads use one Chrome per worker thread (see
+# modules.modules.scan_webscraper). Default for -W is 2 workers.
+if args.webscraper and args.threads < 1:
+    parser.error("-t/--threads must be 1 or greater")
 
 if args.tor and args.proxy:
     parser.error("-tr/--tor cannot be used with -p/--proxy, pick one")
@@ -202,7 +200,7 @@ for idx, user in enumerate(users, start=1):
         logo(user, idx, total_users)
     # gets basic system info for the logo
     if webscrape:
-        threads = 1
+        threads = args.threads if args.threads else 2
 
     # displays system info for the logo
     if not args.script:
@@ -244,11 +242,14 @@ for idx, user in enumerate(users, start=1):
                 user_agents=user_agents,
                 delay=delay,
                 allsites=allsites,
+                workers=threads,
             ) or []
         except KeyboardInterrupt:
             print("\nStopping web scraper...")
         finally:
             close_driver()
+            from modules.webscraper import close_all_drivers
+            close_all_drivers()
     # makes restore point
     if not args.skiprestore:
         make_restore(results, user)
