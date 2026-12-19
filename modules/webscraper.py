@@ -1,5 +1,7 @@
 import difflib
 import re
+import sys
+import threading
 import time
 from urllib.parse import unquote, urlparse
 
@@ -689,6 +691,51 @@ def control_page_for(site_url):
     return page
 
 
+class _LoadHeartbeat:
+    """Print a dot once a second while a page load is in progress.
+
+    Sites take 1-15 s each and the progress line alone can look frozen.
+    Only enabled on a terminal so redirected logs stay clean.
+    """
+
+    def __init__(self, interval=1.0):
+        self.interval = interval
+        self._done = threading.Event()
+        self._thread = None
+        self._dots = 0
+
+    def _run(self):
+        while not self._done.wait(self.interval):
+            try:
+                sys.stdout.write(".")
+                sys.stdout.flush()
+                self._dots += 1
+            except Exception:
+                return
+
+    def __enter__(self):
+        try:
+            enabled = sys.stdout.isatty()
+        except Exception:
+            enabled = False
+        if enabled:
+            self._thread = threading.Thread(target=self._run, daemon=True)
+            self._thread.start()
+        return self
+
+    def __exit__(self, *args):
+        self._done.set()
+        if self._thread is not None:
+            self._thread.join(timeout=2)
+        if self._dots:
+            try:
+                sys.stdout.write("\n")
+                sys.stdout.flush()
+            except Exception:
+                pass
+        return False
+
+
 def check_site(url, message, field_config=None, allsites=False, delay=2, user=None, site_url=None):
     """
     Render one profile URL and classify it.
@@ -701,7 +748,8 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
         # trailing path segment so classification never silently degrades.
         user = url.rstrip("/").rsplit("/", 1)[-1].rsplit("@", 1)[-1]
 
-    page, err_kind = _load(url, delay)
+    with _LoadHeartbeat():
+        page, err_kind = _load(url, delay)
     if page is None:
         if err_kind == "dns":
             print(f"[DNS ERROR] Could not resolve: {url}")
@@ -723,7 +771,8 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
     ):
         control_url_base = site_url or ""
         if control_url_base:
-            control_page = control_page_for(control_url_base)
+            with _LoadHeartbeat():
+                control_page = control_page_for(control_url_base)
             verdict = classify_page(page, control_page, message, user)
 
     if verdict == "found":
