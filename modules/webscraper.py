@@ -1,5 +1,7 @@
 import difflib
+import os
 import re
+import shutil
 import sys
 import threading
 import time
@@ -540,7 +542,7 @@ def extract_fields(driver, site_config):
         except TimeoutException:
             results[field_name] = None
         except Exception as e:
-            print(f"[DEBUG] Failed to extract {field_name}: {e}")
+            emit_progress(f"[DEBUG] Failed to extract {field_name}: {e}")
             results[field_name] = None
 
     return results
@@ -691,49 +693,150 @@ def control_page_for(site_url):
     return page
 
 
-class _LoadHeartbeat:
-    """Print a dot once a second while a page load is in progress.
+_PROGRESS_ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
+_PROGRESS_CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 
-    Sites take 1-15 s each and the progress line alone can look frozen.
-    Only enabled on a terminal so redirected logs stay clean.
+
+def _clean_progress_text(text):
+    text = _PROGRESS_ANSI.sub("", text or "")
+    return _PROGRESS_CONTROL.sub("", text)
+
+
+def _clip_progress_text(text, width):
+    if width <= 0:
+        return ""
+    if len(text) <= width:
+        return text
+    if width <= 3:
+        return text[:width]
+    return text[: width - 3] + "..."
+
+
+class _ProgressLine:
+    """Single owner of the live progress line on a terminal.
+
+    On a TTY it draws one in-place status line with an ASCII spinner and
+    erases it before any result is printed, so only results and errors stay
+    on screen. In a redirected log it prints one compact line per site so
+    the log records where a run stopped.
     """
 
-    def __init__(self, interval=1.0):
-        self.interval = interval
-        self._done = threading.Event()
-        self._thread = None
-        self._dots = 0
+    FRAMES = ("|", "/", "-", "\\")
 
-    def _run(self):
-        while not self._done.wait(self.interval):
+    def __init__(self, total, stream=None, tty=None, interval=0.1):
+        self.total = total
+        self._stream = stream if stream is not None else sys.stdout
+        if tty is None:
             try:
-                sys.stdout.write(".")
-                sys.stdout.flush()
-                self._dots += 1
+                tty = bool(self._stream.isatty()) and os.environ.get("TERM") != "dumb"
             except Exception:
-                return
-
-    def __enter__(self):
-        try:
-            enabled = sys.stdout.isatty()
-        except Exception:
-            enabled = False
-        if enabled:
+                tty = False
+        self._tty = tty
+        self._interval = interval
+        self._lock = threading.RLock()
+        self._stop_event = threading.Event()
+        self._thread = None
+        self._base = ""
+        self._frame = 0
+        self._drawn = False
+        self._stopped = False
+        if self._tty:
             self._thread = threading.Thread(target=self._run, daemon=True)
             self._thread.start()
-        return self
 
-    def __exit__(self, *args):
-        self._done.set()
+    def _format_base(self, idx, url):
+        counter = f"[{idx}/{self.total}]"
+        columns = max(20, shutil.get_terminal_size((80, 20)).columns)
+        # Reserve one char for the spinner, one space and one margin.
+        avail = max(8, columns - len(counter) - 3)
+        return f"{counter} {_clip_progress_text(url, avail)}"
+
+    def _draw_locked(self):
+        frame = self.FRAMES[self._frame % len(self.FRAMES)]
+        self._stream.write(f"\r\x1b[K{frame} {self._base}")
+        self._stream.flush()
+        self._drawn = True
+
+    def _run(self):
+        while not self._stop_event.wait(self._interval):
+            with self._lock:
+                if self._stopped or not self._base:
+                    continue
+                self._frame += 1
+                try:
+                    self._draw_locked()
+                except Exception:
+                    return
+
+    def _clear_locked(self):
+        if self._tty and self._drawn:
+            self._stream.write("\r\x1b[K")
+            self._stream.flush()
+            self._drawn = False
+
+    def set(self, idx, url):
+        clean = _clean_progress_text(url)
+        with self._lock:
+            if self._stopped:
+                return
+            if self._tty:
+                self._base = self._format_base(idx, clean)
+                try:
+                    self._draw_locked()
+                except Exception:
+                    pass
+            else:
+                self._stream.write(f"[{idx}/{self.total}] {clean}\n")
+                self._stream.flush()
+
+    def emit(self, *args, **kwargs):
+        with self._lock:
+            self._clear_locked()
+            kwargs.setdefault("file", self._stream)
+            kwargs.setdefault("flush", True)
+            print(*args, **kwargs)
+
+    def stop(self):
+        self._stop_event.set()
         if self._thread is not None:
-            self._thread.join(timeout=2)
-        if self._dots:
+            self._thread.join(timeout=1)
+        with self._lock:
+            self._stopped = True
             try:
-                sys.stdout.write("\n")
-                sys.stdout.flush()
+                self._clear_locked()
             except Exception:
                 pass
-        return False
+
+
+_progress = None
+
+
+def progress_start(total, stream=None, tty=None):
+    global _progress
+    progress_stop()
+    _progress = _ProgressLine(total, stream=stream, tty=tty)
+    return _progress
+
+
+def progress_set(idx, url):
+    if _progress is not None:
+        _progress.set(idx, url)
+
+
+def progress_stop():
+    global _progress
+    if _progress is not None:
+        current = _progress
+        _progress = None
+        current.stop()
+
+
+def emit_progress(*args, **kwargs):
+    if _progress is not None:
+        _progress.emit(*args, **kwargs)
+    else:
+        kwargs.setdefault("flush", True)
+        print(*args, **kwargs)
 
 
 def check_site(url, message, field_config=None, allsites=False, delay=2, user=None, site_url=None):
@@ -748,15 +851,14 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
         # trailing path segment so classification never silently degrades.
         user = url.rstrip("/").rsplit("/", 1)[-1].rsplit("@", 1)[-1]
 
-    with _LoadHeartbeat():
-        page, err_kind = _load(url, delay)
+    page, err_kind = _load(url, delay)
     if page is None:
         if err_kind == "dns":
-            print(f"[DNS ERROR] Could not resolve: {url}")
+            emit_progress(f"[DNS ERROR] Could not resolve: {url}")
         elif err_kind == "connection":
-            print(f"[SELENIUM ERROR] Connection Refused: {url}")
+            emit_progress(f"[SELENIUM ERROR] Connection Refused: {url}")
         elif err_kind == "timeout":
-            print(f"[TIMEOUT] {url}")
+            emit_progress(f"[TIMEOUT] {url}")
         return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": err_kind or "load_error"}
 
     # Cheap verdicts first: a blocked or plainly-error page needs no second
@@ -771,20 +873,19 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
     ):
         control_url_base = site_url or ""
         if control_url_base:
-            with _LoadHeartbeat():
-                control_page = control_page_for(control_url_base)
+            control_page = control_page_for(control_url_base)
             verdict = classify_page(page, control_page, message, user)
 
     if verdict == "found":
-        print(f"[{Fore.GREEN}+{Fore.RESET}] {url}")
+        emit_progress(f"[{Fore.GREEN}+{Fore.RESET}] {url}")
         result = {"url": url, "found": True, "status": 200, "verdict": "found"}
         if field_config:
             extracted = extract_fields(driver, field_config)
             found_fields = {k: v for k, v in extracted.items() if v is not None}
             if found_fields:
-                print(f"    {Fore.CYAN}Scraped Data:{Fore.RESET}")
+                emit_progress(f"    {Fore.CYAN}Scraped Data:{Fore.RESET}")
                 for key, value in found_fields.items():
-                    print(f"      {Fore.YELLOW}{key}:{Fore.RESET} {value}")
+                    emit_progress(f"      {Fore.YELLOW}{key}:{Fore.RESET} {value}")
             result["data"] = extracted
         return result
 
@@ -799,7 +900,7 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
         return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": reason}
 
     if allsites:
-        print(f"[{Fore.RED}-{Fore.RESET}] {url}")
+        emit_progress(f"[{Fore.RED}-{Fore.RESET}] {url}")
     return None
 
 
