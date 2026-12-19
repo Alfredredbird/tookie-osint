@@ -528,6 +528,7 @@ def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, u
             checked += 1
 
             if res and res.get("verdict") == "found":
+                res.setdefault("reason", "found")
                 results.append(res)
             elif res and res.get("verdict") == "unknown":
                 results.append(res)
