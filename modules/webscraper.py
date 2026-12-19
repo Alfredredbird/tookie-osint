@@ -385,7 +385,7 @@ def _page_snapshot(delay=None):
     return {"title": title, "final": final, "source": source, "main": main, "body": body}
 
 
-LOAD_TIMEOUT_SECONDS = 20
+LOAD_TIMEOUT_SECONDS = 12
 
 
 def _load(url, delay):
