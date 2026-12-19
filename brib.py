@@ -233,25 +233,17 @@ for idx, user in enumerate(users, start=1):
 
     else:
         try:
-            if args.harvest:
-                scan_webscraper(
-                    user,
-                    debug=debug,
-                    field_configs=field_configs,
-                    skip_headers=skip_headers,
-                    user_agents=user_agents,
-                    delay=delay,
-                    allsites=allsites,
-                )
-            else:
-                scan_webscraper(
-                    user,
-                    debug=debug,
-                    skip_headers=skip_headers,
-                    user_agents=user_agents,
-                    delay=delay,
-                    allsites=allsites,
-                )
+            # Webscraper results used to be discarded here, so -o files stayed
+            # empty (upstream bug #113). Keep found+unknown for write_to_file.
+            results = scan_webscraper(
+                user,
+                debug=debug,
+                field_configs=field_configs if args.harvest else None,
+                skip_headers=skip_headers,
+                user_agents=user_agents,
+                delay=delay,
+                allsites=allsites,
+            ) or []
         except KeyboardInterrupt:
             print("\nStopping web scraper...")
         finally:
