@@ -435,10 +435,11 @@ def write_json(user, results):
 
 def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, user_agents=None, delay=None,allsites=False):
     """
-    loads sites/sites.json and calls check_site with URL + errorMessage.
-    user: the username to append to the site URL
+    Render sites.json templates through the webscraper and classify each one
+    as found / not_found / unknown. Returns the found+unknown results so the
+    caller can write them to the output file (upstream bug: -W results were
+    printed but never returned, so -o files stayed empty).
     """
-   
     if user_agents is None:
         user_agents = []
 
@@ -448,21 +449,49 @@ def scan_webscraper(user, field_configs=None, debug=False, skip_headers=False, u
     with open(sites_file, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    for entry in data:
-        site_url = entry.get("site", "")
-        error_message = entry.get("errorMessage", "No error message defined")
-        domain = site_url.replace("https://", "").replace("http://", "").split("/")[0].removeprefix("www.")
-        url = site_url + user
+    from modules.webscraper import canonical_site, check_site, dedupe_sites
 
-        site_fields = field_configs.get(domain) if field_configs else None
+    entries = dedupe_sites(data)
+    results = []
+    counts = {"found": 0, "not_found": 0, "unknown": 0}
+
+    for entry in entries:
+        site_url = entry.get("site", "")
+        canonical = canonical_site(site_url)
+        error_message = entry.get("errorMessage", "No error message defined")
+        domain = canonical.replace("https://", "").replace("http://", "").split("/")[0].removeprefix("www.")
+        url = canonical + user
+
+        site_fields = None
+        if field_configs:
+            # fields.json keys are bare domains, with one "www." exception
+            # upstream (www.artstation.com). Try the stripped domain first,
+            # then the full host.
+            host = canonical.replace("https://", "").replace("http://", "").split("/")[0]
+            site_fields = field_configs.get(domain) or field_configs.get(host)
+
+        if shutdown_event.is_set():
+            break
 
         if delay:
-            check_site(url, error_message, site_fields, allsites, delay)
+            res = check_site(url, error_message, site_fields, allsites, delay, user=user, site_url=canonical)
         else:
-            check_site(url, error_message, site_fields, allsites)
-        if debug:
-            print(f"Expected error message: {error_message}")    
+            res = check_site(url, error_message, site_fields, allsites, user=user, site_url=canonical)
 
+        if res and res.get("verdict") == "found":
+            counts["found"] += 1
+            results.append(res)
+        elif res and res.get("verdict") == "unknown":
+            counts["unknown"] += 1
+            results.append(res)
+        else:
+            counts["not_found"] += 1
+
+        if debug:
+            print(f"Expected error message: {error_message}")
+
+    print(f"Webscraper: {counts['found']} found, {counts['not_found']} not found, {counts['unknown']} unknown ({len(entries)} sites checked)")
+    return results
 
 def write_to_file(user, results, output_format):
     if output_format == "txt":

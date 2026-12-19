@@ -1,4 +1,8 @@
+import difflib
+import re
 import time
+from urllib.parse import unquote, urlparse
+
 from colorama import Fore
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -14,11 +18,86 @@ from selenium.webdriver.support import expected_conditions as EC
 driver = None
 _proxy = None
 
+# Accuracy fix: classify each rendered page against an
+# impossible-username control page instead of trusting HTTP 200 or the
+# stored error phrase alone.
+
+# A username nobody can own. The deterministic value is not secret; it only has
+# to be long and random-looking enough that no site can have it registered.
+CONTROL_USER = "zqx9k7m2w4p8t3v6"
+
+# Pages that prove nothing about the account: the site stopped the bot before
+# it could show either a profile or its real "no such user" page.
+BLOCKED_MARKERS = (
+    "just a moment",
+    "performing security verification",
+    "complete the security check",
+    "verify you are human",
+    "verify you're human",
+    "are you a robot",
+    "bot servers are currently overloaded",
+    "request blocked",
+    "this page isn\u2019t working",
+    "this page isn't working",
+    "access to x.com was denied",
+    "http error 400",
+    "http error 403",
+    "access denied",
+    "you don't have permission to access",
+    "you don\u2019t have permission to access",
+    "that request didn't go through",
+    "enter the characters seen in the image",
+    "client challenge",
+)
+
+# Chrome error pages have no account information at all.
+CHROME_ERROR_MARKERS = (
+    "err_internet_disconnected",
+    "err_name_not_resolved",
+    "err_connection_refused",
+    "err_connection_timed_out",
+    "err_timed_out",
+    "this site can\u2019t be reached",
+    "this site can't be reached",
+)
+
+# Canonical profile entry for services listed several times in sites.json.
+# Only host+path templates can be aliased safely; query templates (Roblox,
+# Play Store developer pages) are never merged.
+_ALIASES = {
+    "https://www.x.com/": "https://x.com/",
+    "https://www.twitter.com/": "https://x.com/",
+    "https://twitter.com/": "https://x.com/",
+    "https://www.twitch.tv/": "https://www.twitch.tv/",
+    "https://m.twitch.tv/": "https://www.twitch.tv/",
+}
+
+
+def canonical_site(site_url):
+    """Return the canonical checking template for known alias services."""
+    return _ALIASES.get(site_url, site_url)
+
+
+def dedupe_sites(entries):
+    """Drop exact duplicates and alias duplicates, keep first occurrence."""
+    seen = set()
+    result = []
+    for entry in entries:
+        site_url = entry.get("site", "")
+        key = canonical_site(site_url)
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(entry)
+    return result
+
+
 def set_driver_proxy(proxy):
     # Chrome takes the proxy as a launch flag, so it has to be set before
     # get_driver() builds the shared driver.
     global _proxy
     _proxy = proxy
+
 
 def get_driver():
     global driver
@@ -29,21 +108,208 @@ def get_driver():
         options.add_argument("--headless=new")
         options.add_argument("--no-sandbox")
         options.add_argument("--disable-dev-shm-usage")
-        options.add_argument("--disable-gpu")            
+        options.add_argument("--disable-gpu")
         options.add_argument("--window-size=1920,1080")
         options.add_argument("--remote-debugging-port=0")
         options.add_argument("--disable-blink-features=AutomationControlled")
         options.add_experimental_option("excludeSwitches", ["enable-automation"])
         options.add_experimental_option("useAutomationExtension", False)
 
-        driver = webdriver.Chrome(
-
-            options=options
-        )
-
+        driver = webdriver.Chrome(options=options)
         driver.set_page_load_timeout(10)
     return driver
 
+
+def _normalize(text):
+    return re.sub(r"\s+", " ", (text or "")).strip().lower()
+
+
+def _mask(text, name):
+    if not text or not name:
+        return text or ""
+    pattern = re.compile(
+        r"(?<![A-Za-z0-9._-])" + re.escape(name) + r"(?![A-Za-z0-9._-])",
+        re.IGNORECASE,
+    )
+    return pattern.sub("*" * len(name), text)
+
+
+def main_text(page):
+    """Visible text of <main> when present, else <body> text.
+
+    A <main> holding only a few words while <body> holds the full page is a
+    layout fragment, not the content region: fall back to <body> then, so
+    comparisons use the same text mass on both sides.
+    """
+    main = page.get("main") or ""
+    body = page.get("body") or ""
+    if len(main) < 200 and len(body) > len(main) * 2:
+        return body
+    return main or body
+
+
+def masked_main(page, name):
+    return _mask(main_text(page), name)
+
+
+def similarity(a, b):
+    """0..1 textual similarity of two already-normalized strings."""
+    if not a and not b:
+        return 1.0
+    if not a or not b:
+        return 0.0
+    return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
+
+
+def is_blocked(page):
+    text = _normalize(page.get("title", "") + " " + main_text(page))
+    if any(marker in text for marker in BLOCKED_MARKERS):
+        return True
+    head = _normalize(page.get("source", "")[:8000])
+    return any(marker in head for marker in ("just a moment", "performing security verification", "client challenge"))
+
+
+def is_chrome_error(page):
+    source = _normalize(page.get("source", "")[:5000])
+    return any(marker in source for marker in CHROME_ERROR_MARKERS)
+
+
+def _nick_in_location(url, user):
+    if not url or not user:
+        return True
+    parsed = urlparse(url)
+    location = unquote(parsed.netloc + parsed.path).lower()
+    return user.lower() in location
+
+
+def _nick_in_heading(page, user):
+    title = (page.get("title") or "").lower()
+    if user.lower() in title:
+        return True
+    return user.lower() in _normalize(main_text(page)[:500])
+
+
+def classify_page(user_page, control_page, message, user, control_user=CONTROL_USER):
+    """
+    Classify a rendered user page against the rendered control page.
+
+    Returns one of: "found", "not_found", "unknown".
+    Pure function: no driver, no network. Unit-tested with fixtures.
+    """
+    if user_page is None or is_chrome_error(user_page) or is_blocked(user_page):
+        return "unknown"
+
+    err = (message or "").strip()
+    err_usable = err.lower() not in ("", "none", "no error message defined")
+    user_text = _normalize(main_text(user_page))
+    user_source = _normalize(user_page.get("source", ""))
+
+    if err_usable and err.lower() in user_text:
+        return "not_found"
+    if err_usable and len(user_text) < 4000 and err.lower() in user_source[:200000]:
+        # A short rendered page that still carries the exact error phrase in
+        # its source is its error page, even outside <main>.
+        return "not_found"
+
+    # Short page whose title or visible text carries the stored phrase (in
+    # whole or as its longest clause) is the site's error page.
+    if err_usable and len(user_text) < 4000:
+        phrase = err.lower()
+        haystack = user_text + " " + _normalize(user_page.get("title", ""))
+        if phrase in haystack or phrase.split(". ")[-1].strip(" .") in haystack:
+            return "not_found"
+
+    if control_page is None or is_chrome_error(control_page) or is_blocked(control_page):
+        # Without a trustworthy control page, only strong profile evidence in
+        # the user page itself can justify "found".
+        if _nick_in_heading(user_page, user) and (not err_usable or err.lower() not in user_source):
+            return "found"
+        return "unknown"
+
+    control_text = _normalize(main_text(control_page))
+
+    # Both pages carry the same stored error sentence even when chrome
+    # (cookie banner, header) rendered differently between the two fetches:
+    # that sentence is on the site's error page, not on a profile. Twitch
+    # shows the banner only sometimes, which made raw similarity useless.
+    if err_usable:
+        needle = err.lower().strip(" .")
+        if needle and needle in user_text and needle in control_text:
+            return "not_found"
+        # Curly-quote/apostrophe variants of the stored phrase.
+        needle2 = needle.replace("\u2019", "'").replace("\u2018", "'")
+        if needle2 and needle2 != needle and needle2 in user_text and needle2 in control_text:
+            return "not_found"
+    masked_user = _mask(user_text, user)
+    masked_control = _mask(control_text, control_user)
+    sim = similarity(masked_user, masked_control)
+    title_sim = similarity(_mask(_normalize(user_page.get("title", "")), user),
+                           _mask(_normalize(control_page.get("title", "")), control_user))
+
+    # Same rendered shell as the impossible nick: soft-404, login wall,
+    # invite-only page, or template built from the URL slug. Very short
+    # pages get a stricter bar because one shared sentence can inflate the
+    # ratio between two different short pages.
+    if masked_user and masked_user == masked_control and title_sim >= 0.90:
+        # Byte-identical visible text after masking the nick: same page.
+        return "not_found"
+    if sim >= 0.98 and title_sim >= 0.90 and len(masked_user) >= 80:
+        return "not_found"
+    if sim >= 0.90 and len(masked_user) >= 200:
+        # Long near-identical shell: the small difference is timestamps,
+        # ads or rotating recommendations, not a profile.
+        return "not_found"
+
+    # Shared long prefix: a cookie/consent banner or site chrome rendered
+    # identically in front of a short main block. When the first 400 masked
+    # chars match exactly and the shorter side is at least 70% prefix, the
+    # difference is chrome, not a profile. Title templates built from the
+    # slug ("<nick> - Site" on both sides) do not count as evidence either.
+    if len(masked_user) >= 80 and len(masked_control) >= 80:
+        prefix = 0
+        for a, b in zip(masked_user, masked_control):
+            if a != b:
+                break
+            prefix += 1
+        if prefix >= 400 and prefix >= 0.70 * min(len(masked_user), len(masked_control)):
+            return "not_found"
+        if title_sim >= 0.90 and prefix >= 200:
+            return "not_found"
+
+    # One side's visible text contains the other's almost entirely: the
+    # difference is chrome (header/footer/consent banner) that rotated
+    # between fetches, not a profile.
+    if len(masked_user) >= 40 and len(masked_control) >= 40:
+        shorter, longer = sorted((masked_user, masked_control), key=len)
+        if shorter in longer and len(shorter) / max(len(longer), 1) >= 0.70:
+            return "not_found"
+
+    # The site sent us elsewhere and dropped the nick: home/login/support.
+    # Only an unmistakable profile heading counts against this.
+    if user and not _nick_in_location(user_page.get("final", ""), user):
+        if _nick_in_heading(user_page, user) and sim < 0.90:
+            return "found"
+        return "not_found"
+
+    # Different page from the control. Require it to look like a profile:
+    # its own heading carries the nick, or the stored error phrase really is
+    # gone and the page is substantially different from the control page.
+    if _nick_in_heading(user_page, user) and len(masked_user) >= 80 and sim < 0.85:
+        return "found"
+    if _nick_in_heading(user_page, user) and err_usable and err.lower() not in user_source and sim < 0.85:
+        # Heading carries the nick, stored error phrase is really gone, and
+        # the page is not the control shell. Short pages (e.g. a one-line
+        # profile) still count when the phrase check passes independently.
+        return "found"
+    if err_usable and err.lower() not in user_source and sim < 0.85:
+        return "found"
+    if not err_usable and sim < 0.70 and _nick_in_location(user_page.get("final", ""), user):
+        return "found"
+    if _nick_in_location(user_page.get("final", ""), user) and sim < 0.50:
+        # Completely different page that kept the nick in its address: for a
+        # site with no usable error phrase this is the best evidence there is.
+        return "found"
+    return "unknown"
 
 
 def extract_fields(driver, site_config):
@@ -53,22 +319,17 @@ def extract_fields(driver, site_config):
         try:
             if config["by"] == "css":
                 element = WebDriverWait(driver, 5).until(
-                    EC.presence_of_element_located(
-                        (By.CSS_SELECTOR, config["selector"])
-                    )
+                    EC.presence_of_element_located((By.CSS_SELECTOR, config["selector"]))
                 )
             elif config["by"] == "xpath":
                 element = WebDriverWait(driver, 5).until(
-                    EC.presence_of_element_located(
-                        (By.XPATH, config["selector"])
-                    )
+                    EC.presence_of_element_located((By.XPATH, config["selector"]))
                 )
             else:
                 continue
             attr = config.get("attr")
             results[field_name] = element.get_attribute(attr) if attr else element.text.strip()
         except TimeoutException:
-            # print(f"[!] Field '{field_name}' not found on page (timeout)")
             results[field_name] = None
         except Exception as e:
             print(f"[DEBUG] Failed to extract {field_name}: {e}")
@@ -76,53 +337,126 @@ def extract_fields(driver, site_config):
 
     return results
 
-def check_site(url, message, field_config=None, allsites=False, delay=2):
-    driver = get_driver()
 
+def _page_snapshot(delay=None):
+    title = ""
+    final = ""
+    source = ""
+    main = ""
+    body = ""
+    try:
+        title = driver.title or ""
+    except Exception:
+        pass
+    try:
+        final = driver.current_url or ""
+    except Exception:
+        pass
+    try:
+        source = driver.page_source or ""
+    except Exception:
+        source = ""
+    for tag, key in (("main", "main"), ("body", "body")):
+        try:
+            els = driver.find_elements(By.TAG_NAME, tag)
+            text = els[0].text if els else ""
+        except Exception:
+            text = ""
+        if key == "main":
+            main = text or ""
+        else:
+            body = text or ""
+    return {"title": title, "final": final, "source": source, "main": main, "body": body}
+
+
+def _load(url, delay):
+    """Load url, poll for rendered text, return (page, error_kind)."""
     try:
         driver.get(url)
     except TimeoutException:
-        print(f"[TIMEOUT] {url}")
-        return False
+        return None, "timeout"
     except ReadTimeoutError:
-        print(f"[DRIVER TIMEOUT] ChromeDriver hung on: {url}")
-        return False
+        return None, "timeout"
     except WebDriverException as e:
         msg = str(e)
-
         if "ERR_NAME_NOT_RESOLVED" in msg:
+            return None, "dns"
+        if "ERR_CONNECTION_REFUSED" in msg:
+            return None, "connection"
+        return None, "driver"
+
+    # Wait for real rendered text instead of one fixed sleep: JS shells and
+    # consent walls need more than 2s, fast pages should not wait longer.
+    deadline = time.time() + max(delay or 0, 8)
+    page = _page_snapshot()
+    while time.time() < deadline:
+        if len(_normalize(main_text(page))) >= 40:
+            break
+        time.sleep(0.5)
+        page = _page_snapshot()
+    time.sleep(min(delay or 0, 1) if delay else 0)
+    return page, ""
+
+
+# Cache of rendered control pages, keyed by canonical site template. A -U run
+# scans many usernames against the same list; the control page does not change.
+_control_cache = {}
+
+
+def control_page_for(site_url):
+    if site_url in _control_cache:
+        return _control_cache[site_url]
+    page, _err = _load(site_url + CONTROL_USER, 2)
+    _control_cache[site_url] = page
+    return page
+
+
+def check_site(url, message, field_config=None, allsites=False, delay=2, user=None, site_url=None):
+    """
+    Render one profile URL and classify it.
+
+    Returns a result dict for "found", a short dict for "unknown", or None
+    for "not_found" (unless allsites asks for the negative line).
+    """
+    if user is None:
+        # Verbose callers that pass only a URL: recover the nick from the
+        # trailing path segment so classification never silently degrades.
+        user = url.rstrip("/").rsplit("/", 1)[-1].rsplit("@", 1)[-1]
+
+    page, err_kind = _load(url, delay)
+    if page is None:
+        if err_kind == "dns":
             print(f"[DNS ERROR] Could not resolve: {url}")
-        elif "ERR_CONNECTION_REFUSED" in msg:
+        elif err_kind == "connection":
             print(f"[SELENIUM ERROR] Connection Refused: {url}")
-        return False
+        elif err_kind == "timeout":
+            print(f"[TIMEOUT] {url}")
+        return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": err_kind or "load_error"}
 
-    time.sleep(delay)
+    control_url_base = site_url or ""
+    control_page = control_page_for(control_url_base) if control_url_base else None
+    verdict = classify_page(page, control_page, message, user)
 
-    found = message.lower() not in driver.page_source.lower()
-
-    if found:
+    if verdict == "found":
         print(f"[{Fore.GREEN}+{Fore.RESET}] {url}")
-    elif allsites:
+        result = {"url": url, "found": True, "status": 200, "verdict": "found"}
+        if field_config:
+            extracted = extract_fields(driver, field_config)
+            found_fields = {k: v for k, v in extracted.items() if v is not None}
+            if found_fields:
+                print(f"    {Fore.CYAN}Scraped Data:{Fore.RESET}")
+                for key, value in found_fields.items():
+                    print(f"      {Fore.YELLOW}{key}:{Fore.RESET} {value}")
+            result["data"] = extracted
+        return result
+
+    if verdict == "unknown":
+        return {"url": url, "found": False, "status": None, "verdict": "unknown"}
+
+    if allsites:
         print(f"[{Fore.RED}-{Fore.RESET}] {url}")
+    return None
 
-    if found and field_config:
-        extracted = extract_fields(driver, field_config)
-        
-        
-        found_fields = {k: v for k, v in extracted.items() if v is not None}
-        
-        if found_fields:
-            print(f"    {Fore.CYAN}Scraped Data:{Fore.RESET}")
-            for key, value in found_fields.items():
-                print(f"      {Fore.YELLOW}{key}:{Fore.RESET} {value}")
-        
-        return {
-            "url": url,
-            "found": True,
-            "data": extracted  
-        }
-
-    return found
 
 def close_driver():
     global driver
