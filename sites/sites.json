@@ -7,22 +7,20 @@
   {
     "site": "https://www.twitch.tv/",
     "nsfw": "false",
-    "errorMessage": "Sorry. Unless you’ve got a time machine, that content is unavailable."
-  },
-  {
-    "site": "https://m.twitch.tv/",
-    "nsfw": "false",
-    "errorMessage": "Sorry, that page is in another castle!"
+    "errorMessage": "Sorry. Unless you’ve got a time machine, that content is unavailable.",
+    "aliases": [
+      "https://m.twitch.tv/"
+    ]
   },
   {
     "site": "https://www.x.com/",
     "nsfw": "false",
-    "errorMessage": "This account doesn’t exist"
-  },
-  {
-    "site": "https://www.twitter.com/",
-    "nsfw": "false",
-    "errorMessage": "This account doesn’t exist"
+    "errorMessage": "This account doesn’t exist",
+    "aliases": [
+      "https://x.com/",
+      "https://www.twitter.com/",
+      "https://twitter.com/"
+    ]
   },
   {
     "site": "https://8tracks.com/",
@@ -1260,19 +1258,9 @@
     "errorMessage": "404 Not Found"
   },
   {
-    "site": "https://twitter.com/",
-    "nsfw": "false",
-    "errorMessage": "Hmm...this page doesn’t exist. Try searching for something else."
-  },
-  {
     "site": "https://nitter.net/",
     "nsfw": "false",
     "errorMessage": "Page not found"
-  },
-  {
-    "site": "https://x.com/",
-    "nsfw": "false",
-    "errorMessage": "This account doesn’t exist"
   },
   {
     "site": "https://data.typeracer.com/pit/profile?user=",
@@ -1309,7 +1297,7 @@
     "nsfw": "false",
     "errorMessage": "none"
   },
-    {
+  {
     "site": "https://www.instagram.com/",
     "nsfw": "false",
     "errorMessage": "Sorry, this page isn't available."
@@ -1569,5 +1557,4 @@
     "nsfw": "true",
     "errorMessage": "none"
   }
-
 ]

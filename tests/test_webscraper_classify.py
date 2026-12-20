@@ -256,6 +256,22 @@ class DedupeTests(unittest.TestCase):
         self.assertEqual(canonical_site("https://www.roblox.com/user.aspx?username="), "https://www.roblox.com/user.aspx?username=")
         self.assertEqual(canonical_site("https://play.google.com/store/apps/developer?id="), "https://play.google.com/store/apps/developer?id=")
 
+    def test_aliases_loaded_from_sites_json(self):
+        self.assertEqual(canonical_site("https://m.twitch.tv/"), "https://www.twitch.tv/")
+        self.assertEqual(canonical_site("https://x.com/"), "https://www.x.com/")
+        self.assertEqual(canonical_site("https://twitter.com/"), "https://www.x.com/")
+        self.assertEqual(canonical_site("https://www.twitter.com/"), "https://www.x.com/")
+
+    def test_markers_loaded_from_json(self):
+        import modules.webscraper as ws
+        self.assertIn("just a moment", ws.BLOCKED_MARKERS)
+        self.assertIn("performing security verification", ws.BLOCKED_SOURCE_MARKERS)
+        self.assertIn("err_name_not_resolved", ws.CHROME_ERROR_MARKERS)
+        self.assertIn("страница не найдена", ws.NOT_FOUND_TITLE_MARKERS)
+        self.assertIn("resource not found", ws.NOT_FOUND_TEXT_MARKERS)
+        self.assertIn("authentication", ws.AUTH_TITLE_MARKERS)
+        self.assertIn("err_internet_disconnected", ws.TRANSIENT_DRIVER_ERROR_MARKERS)
+
 
 class ParallelTests(unittest.TestCase):
     def test_ordered_host_tasks_separates_same_host(self):
