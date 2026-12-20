@@ -996,12 +996,13 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
 
     if verdict == "found":
         tag = f"{Fore.GREEN}+{reset}" if color else "+"
-        emit_progress(f"[{tag}] {url}")
+        header = f"[{tag}] {url}"
         result = {"url": url, "found": True, "status": 200, "verdict": "found"}
         if not field_config and _auto_fields:
             # Try the requested host first, then wherever the site sent us
             # (twitter.com -> x.com, m. -> www., vanity redirects, ...).
             field_config = fields_for_url(url) or fields_for_url(page.get("final", ""))
+        out = [header]
         if field_config:
             drv = get_driver()
             # Classifying may have loaded the control page in this same
@@ -1011,26 +1012,33 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
                 current = drv.current_url or ""
             except Exception:
                 current = ""
+            reloaded_ok = True
             if not _same_page_url(page.get("final") or url, current):
                 reloaded, _err = _load(url, delay)
                 if reloaded is None:
-                    emit_progress(f"    [FIELDS] could not reload {_host_of(url)} for scraping")
-                    return result
+                    reloaded_ok = False
+                    out.append(f"    [FIELDS] could not reload {_host_of(url)} for scraping")
                 drv = get_driver()
-            extracted = extract_fields(drv, field_config)
-            cyan = Fore.CYAN if color else ""
-            grey = Fore.LIGHTBLACK_EX if color else ""
-            got_any = False
-            for key, value in extracted.items():
-                if value is not None:
-                    got_any = True
-                    emit_progress(f"    {cyan}{key}:{reset} {value}")
-            if not got_any:
-                emit_progress(
-                    f"    {grey}[FIELDS] config found for {_host_of(url)} but no selector "
-                    f"matched (outdated selector or login wall){reset}"
-                )
-            result["data"] = extracted
+            if reloaded_ok:
+                extracted = extract_fields(drv, field_config)
+                cyan = Fore.CYAN if color else ""
+                grey = Fore.LIGHTBLACK_EX if color else ""
+                got_any = False
+                for key, value in extracted.items():
+                    if value is not None:
+                        got_any = True
+                        out.append(f"    {cyan}{key}:{reset} {value}")
+                if not got_any:
+                    out.append(
+                        f"    {grey}[FIELDS] config found for {_host_of(url)} but no selector "
+                        f"matched (outdated selector or login wall){reset}"
+                    )
+                result["data"] = extracted
+        # One print call for the whole hit: with parallel workers, printing
+        # the header first and the fields seconds later let other threads'
+        # lines land in between and made fields look like they belonged to
+        # the wrong site.
+        emit_progress("\n".join(out))
         return result
 
     if verdict == "unknown":
