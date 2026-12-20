@@ -225,13 +225,14 @@ There has been several articles written about our tool. Feal free to check them 
     <tr>
         <th>Sherlockeye</th>
         <th>https://sherlockeye.io/blog/tookie-osint-what-it-is-how-it-works</th>
+    </tr>
     <tr>
         <th>Habr</th>
         <th>https://habr.com/ru/news/757502/</th>
     </tr>
- <tr>
+    <tr>
         <th>Habr</th>
-        <th>https://habr.com/ru/amp/publications/769690/</th></th>
+        <th>https://habr.com/ru/amp/publications/769690/</th>
     </tr>
 
    <tr>
@@ -263,7 +264,7 @@ There has been several articles written about our tool. Feal free to check them 
         <th>https://tools.termuxcommands.com/tookie-osint-in-termux-installation-and-usage-guide/</th>
     </tr>
    
-    </tr>
+  
 
 
 
