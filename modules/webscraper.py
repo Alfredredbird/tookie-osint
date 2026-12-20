@@ -56,6 +56,7 @@ CONTROL_USER = "zqx9k7m2w4p8t3v6"
 _BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _SITES_FILE = os.path.join(_BASE_DIR, "sites", "sites.json")
 _MARKERS_FILE = os.path.join(_BASE_DIR, "sites", "markers.json")
+_FIELDS_FILE = os.path.join(_BASE_DIR, "sites", "fields.json")
 
 
 def _load_json_data(path, default):
@@ -124,6 +125,72 @@ def dedupe_sites(entries):
     return result
 
 
+# ---------------------------------------------------------------------------
+# Field scraping config (sites/fields.json)
+# ---------------------------------------------------------------------------
+# Format: {"youtube.com": {"username": {"by": "xpath", "selector": "..."},
+#                          "subscribers": {"by": "css", "selector": "...", "attr": "content"}}}
+
+_fields_cache = None
+_fields_lock = threading.Lock()
+
+# When True, check_site looks sites up in fields.json itself. scan_webscraper
+# sets this from -H so scraping only happens when harvesting was requested.
+_auto_fields = True
+
+
+def set_auto_fields(enabled):
+    global _auto_fields
+    _auto_fields = bool(enabled)
+
+
+def _norm_host_key(key):
+    key = (key or "").strip().lower()
+    if "://" in key:
+        key = urlparse(key).hostname or key
+    key = key.split("/")[0]
+    return key[4:] if key.startswith("www.") else key
+
+
+def _load_fields():
+    """Load sites/fields.json once: {host: {field_name: {by, selector, attr?}}}."""
+    global _fields_cache
+    with _fields_lock:
+        if _fields_cache is not None:
+            return _fields_cache
+        cache = {}
+        if os.path.exists(_FIELDS_FILE):
+            try:
+                with open(_FIELDS_FILE, "r", encoding="utf-8") as f:
+                    raw = json.load(f)
+            except (OSError, ValueError) as e:
+                # Don't fail silently: a stray comma or missing brace would
+                # otherwise just disable scraping with no hint why.
+                print(f"[FIELDS] could not parse {_FIELDS_FILE}: {e}", file=sys.stderr)
+                raw = {}
+            if isinstance(raw, dict):
+                for host, cfg in raw.items():
+                    if isinstance(cfg, dict) and cfg:
+                        cache[_norm_host_key(host)] = cfg
+        _fields_cache = cache
+        return cache
+
+
+def fields_for_url(url):
+    """Pick the field config for a URL: exact host first, then longest parent domain."""
+    fields = _load_fields()
+    host = (urlparse(url or "").hostname or "").lower()
+    if host.startswith("www."):
+        host = host[4:]
+    if host in fields:
+        return fields[host]
+    best = None
+    for key in fields:
+        if host.endswith("." + key) and (best is None or len(key) > len(best)):
+            best = key
+    return fields[best] if best else None
+
+
 def set_driver_proxy(proxy):
     # Chrome takes the proxy as a launch flag, so it has to be set before
     # get_driver() builds the shared driver.
@@ -139,7 +206,7 @@ def get_driver():
         options = Options()
         if _proxy:
             options.add_argument(f"--proxy-server={_proxy}")
-        options.add_argument("--headless=new")
+
         options.add_argument("--no-sandbox")
         options.add_argument("--disable-dev-shm-usage")
         options.add_argument("--disable-gpu")
@@ -463,29 +530,43 @@ def classify_page(user_page, control_page, message, user, control_user=CONTROL_U
     return "unknown"
 
 
-def extract_fields(driver, site_config):
-    results = {}
+def extract_fields(driver, site_config, timeout=6):
+    """Scrape every field in site_config from the currently loaded page.
 
-    for field_name, config in site_config.items():
-        try:
-            if config["by"] == "css":
-                element = WebDriverWait(driver, 5).until(
-                    EC.presence_of_element_located((By.CSS_SELECTOR, config["selector"]))
-                )
-            elif config["by"] == "xpath":
-                element = WebDriverWait(driver, 5).until(
-                    EC.presence_of_element_located((By.XPATH, config["selector"]))
-                )
-            else:
+    All fields are polled together under one shared deadline (instead of a
+    separate wait per field), empty/hidden matches are skipped, and an
+    optional "attr" reads an attribute instead of the visible text.
+    Returns {field_name: value or None}.
+    """
+    by_map = {"css": By.CSS_SELECTOR, "xpath": By.XPATH}
+    results = {name: None for name in site_config}
+    pending = {
+        name: cfg for name, cfg in site_config.items()
+        if isinstance(cfg, dict) and cfg.get("by") in by_map and cfg.get("selector")
+    }
+    deadline = time.time() + timeout
+    while pending:
+        for name, cfg in list(pending.items()):
+            try:
+                elements = driver.find_elements(by_map[cfg["by"]], cfg["selector"])
+            except WebDriverException as e:
+                emit_progress(f"[DEBUG] Bad selector for {name}: {_driver_error_text(e)}")
+                pending.pop(name)
                 continue
-            attr = config.get("attr")
-            results[field_name] = element.get_attribute(attr) if attr else element.text.strip()
-        except TimeoutException:
-            results[field_name] = None
-        except Exception as e:
-            emit_progress(f"[DEBUG] Failed to extract {field_name}: {e}")
-            results[field_name] = None
-
+            for el in elements:
+                try:
+                    attr = cfg.get("attr")
+                    value = el.get_attribute(attr) if attr else (el.text or el.get_attribute("textContent"))
+                except Exception:
+                    continue  # stale element, retry on the next pass
+                value = " ".join((value or "").split())
+                if value:
+                    results[name] = value
+                    pending.pop(name)
+                    break
+        if not pending or shutdown_event.is_set() or time.time() >= deadline:
+            break
+        time.sleep(0.4)
     return results
 
 
@@ -861,6 +942,10 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
 
     Returns a result dict for "found", a short dict for "unknown", or None
     for "not_found" (unless allsites asks for the negative line).
+
+    When the profile is found, the field config is taken from `field_config`
+    if given, otherwise looked up in sites/fields.json by the URL's host, and
+    the scraped values are printed right under the found line.
     """
     if user is None:
         # Verbose callers that pass only a URL: recover the nick from the
@@ -913,15 +998,38 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
         tag = f"{Fore.GREEN}+{reset}" if color else "+"
         emit_progress(f"[{tag}] {url}")
         result = {"url": url, "found": True, "status": 200, "verdict": "found"}
+        if not field_config and _auto_fields:
+            # Try the requested host first, then wherever the site sent us
+            # (twitter.com -> x.com, m. -> www., vanity redirects, ...).
+            field_config = fields_for_url(url) or fields_for_url(page.get("final", ""))
         if field_config:
-            extracted = extract_fields(get_driver(), field_config)
-            found_fields = {k: v for k, v in extracted.items() if v is not None}
-            if found_fields:
-                cyan = Fore.CYAN if color else ""
-                yellow = Fore.YELLOW if color else ""
-                emit_progress(f"    {cyan}Scraped Data:{reset}")
-                for key, value in found_fields.items():
-                    emit_progress(f"      {yellow}{key}:{reset} {value}")
+            drv = get_driver()
+            # Classifying may have loaded the control page in this same
+            # browser, so the driver can be sitting on the "nobody" page
+            # instead of the profile. Go back to the profile first.
+            try:
+                current = drv.current_url or ""
+            except Exception:
+                current = ""
+            if not _same_page_url(page.get("final") or url, current):
+                reloaded, _err = _load(url, delay)
+                if reloaded is None:
+                    emit_progress(f"    [FIELDS] could not reload {_host_of(url)} for scraping")
+                    return result
+                drv = get_driver()
+            extracted = extract_fields(drv, field_config)
+            cyan = Fore.CYAN if color else ""
+            grey = Fore.LIGHTBLACK_EX if color else ""
+            got_any = False
+            for key, value in extracted.items():
+                if value is not None:
+                    got_any = True
+                    emit_progress(f"    {cyan}{key}:{reset} {value}")
+            if not got_any:
+                emit_progress(
+                    f"    {grey}[FIELDS] config found for {_host_of(url)} but no selector "
+                    f"matched (outdated selector or login wall){reset}"
+                )
             result["data"] = extracted
         return result
 
