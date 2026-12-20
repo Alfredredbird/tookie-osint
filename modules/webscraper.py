@@ -1,4 +1,5 @@
 import difflib
+import json
 import os
 import re
 import shutil
@@ -46,63 +47,67 @@ _drivers_lock = threading.Lock()
 # instead of only flipping a flag that nothing reads.
 shutdown_event = threading.Event()
 
-# Marker: webscraper-accuracy-patch-v1
-# Applied by tools/tookie-patches/apply.sh. The launcher refuses -W without it.
+# Accuracy fix for the webscraper path (control-username comparison).
 
 # A username nobody can own. The deterministic value is not secret; it only has
 # to be long and random-looking enough that no site can have it registered.
 CONTROL_USER = "zqx9k7m2w4p8t3v6"
 
-# Pages that prove nothing about the account: the site stopped the bot before
-# it could show either a profile or its real "no such user" page.
-BLOCKED_MARKERS = (
-    "just a moment",
-    "performing security verification",
-    "complete the security check",
-    "verify you are human",
-    "verify you're human",
-    "are you a robot",
-    "bot servers are currently overloaded",
-    "request blocked",
-    "this page isn\u2019t working",
-    "this page isn't working",
-    "access to x.com was denied",
-    "http error 400",
-    "http error 403",
-    "access denied",
-    "you don't have permission to access",
-    "you don\u2019t have permission to access",
-    "that request didn't go through",
-    "enter the characters seen in the image",
-    "client challenge",
-)
+_BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_SITES_FILE = os.path.join(_BASE_DIR, "sites", "sites.json")
+_MARKERS_FILE = os.path.join(_BASE_DIR, "sites", "markers.json")
 
-# Chrome error pages have no account information at all.
-CHROME_ERROR_MARKERS = (
-    "err_internet_disconnected",
-    "err_name_not_resolved",
-    "err_connection_refused",
-    "err_connection_timed_out",
-    "err_timed_out",
-    "this site can\u2019t be reached",
-    "this site can't be reached",
-)
 
-# Canonical profile entry for services listed several times in sites.json.
-# Only host+path templates can be aliased safely; query templates (Roblox,
-# Play Store developer pages) are never merged.
-_ALIASES = {
-    "https://www.x.com/": "https://x.com/",
-    "https://www.twitter.com/": "https://x.com/",
-    "https://twitter.com/": "https://x.com/",
-    "https://www.twitch.tv/": "https://www.twitch.tv/",
-    "https://m.twitch.tv/": "https://www.twitch.tv/",
-}
+def _load_json_data(path, default):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def _load_marker_list(markers, key):
+    value = markers.get(key, []) if isinstance(markers, dict) else []
+    if not isinstance(value, list):
+        return ()
+    return tuple(str(item) for item in value if isinstance(item, str))
+
+
+# Page-classification markers live in sites/markers.json so new walls,
+# Chrome errors and 404 wordings can be added without editing Python.
+_MARKERS_DATA = _load_json_data(_MARKERS_FILE, {})
+BLOCKED_MARKERS = _load_marker_list(_MARKERS_DATA, "blocked")
+BLOCKED_SOURCE_MARKERS = _load_marker_list(_MARKERS_DATA, "blocked_source")
+CHROME_ERROR_MARKERS = _load_marker_list(_MARKERS_DATA, "chrome_error")
+NOT_FOUND_TITLE_MARKERS = _load_marker_list(_MARKERS_DATA, "not_found_title")
+NOT_FOUND_TEXT_MARKERS = _load_marker_list(_MARKERS_DATA, "not_found_text")
+AUTH_TITLE_MARKERS = _load_marker_list(_MARKERS_DATA, "auth_title")
+TRANSIENT_DRIVER_ERROR_MARKERS = _load_marker_list(_MARKERS_DATA, "transient_driver_error")
+
+
+def _load_site_aliases():
+    entries = _load_json_data(_SITES_FILE, [])
+    aliases = {}
+    if not isinstance(entries, list):
+        return aliases
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        canonical = entry.get("site", "")
+        for alias in entry.get("aliases", []) or []:
+            if isinstance(alias, str) and alias and canonical:
+                aliases[alias] = canonical
+    return aliases
+
+
+# Aliases for services listed under several URLs live on their canonical
+# entry in sites.json (the "aliases" field).
+_SITE_ALIASES = _load_site_aliases()
 
 
 def canonical_site(site_url):
-    """Return the canonical checking template for known alias services."""
-    return _ALIASES.get(site_url, site_url)
+    """Return the canonical checking template for a site alias from sites.json."""
+    return _SITE_ALIASES.get(site_url, site_url)
 
 
 def dedupe_sites(entries):
@@ -220,7 +225,7 @@ def is_blocked(page):
     if any(marker in text for marker in BLOCKED_MARKERS):
         return True
     head = _normalize(page.get("source", "")[:8000])
-    return any(marker in head for marker in ("just a moment", "performing security verification", "client challenge"))
+    return any(marker in head for marker in BLOCKED_SOURCE_MARKERS)
 
 
 def is_chrome_error(page):
@@ -230,112 +235,17 @@ def is_chrome_error(page):
 
 def _title_says_not_found(title):
     text = _normalize(title or "")
-    return any(
-        marker in text
-        for marker in (
-            "page not found",
-            "page cannot be found",
-            "page could not be found",
-            "page isn't available",
-            "user not found",
-            "profile not found",
-            "account not found",
-            "unknown profile",
-            "profile isn't available",
-            "profile is not available",
-            "doesn't exist",
-            "does not exist",
-            "no such user",
-            "not found (#404)",
-            "error 404",
-            "404 error",
-            "404 not found",
-            "couldn't find this account",
-            "couldn't find that page",
-            "couldn't find the page",
-            "channel not found",
-            "page is gone",
-            "page has gone",
-            "this page doesn't exist",
-            "this page does not exist",
-            # RU / UA / DE / FR / ES / IT / PT / CZ / PL error titles
-            "страница не найдена",
-            "пользователь не найден",
-            "профиль не найден",
-            "аккаунт не найден",
-            "не существует",
-            "ошибка 404",
-            "сторінка не знайдена",
-            "seite nicht gefunden",
-            "benutzer nicht gefunden",
-            "profil nicht gefunden",
-            "existiert nicht",
-            "fehler 404",
-            "page introuvable",
-            "utilisateur introuvable",
-            "profil introuvable",
-            "n'existe pas",
-            "erreur 404",
-            "página no encontrada",
-            "pagina no encontrada",
-            "usuario no encontrado",
-            "perfil no encontrado",
-            "no existe",
-            "error 404",
-            "pagina non trovata",
-            "utente non trovato",
-            "profilo non trovato",
-            "non esiste",
-            "página não encontrada",
-            "usuário não encontrado",
-            "perfil não encontrado",
-            "não existe",
-            "stránka nenalezena",
-            "stránka nebyla nalezena",
-            "uživatel nenalezen",
-            "neexistuje",
-            "strona nie znaleziona",
-            "nie znaleziono",
-            "użytkownik nie istnieje",
-        )
-    )
-
+    return any(marker in text for marker in NOT_FOUND_TITLE_MARKERS)
 
 def _text_says_not_found(text):
     t = _normalize(text or "")
     if _title_says_not_found(t):
         return True
-    return any(
-        marker in t
-        for marker in (
-            "no results found",
-            "no results for",
-            "no gifs found",
-            "no posts found",
-            "no users found",
-            "no user found",
-            "no profile found",
-            "no accounts found",
-            "nothing found",
-            "couldn't find",
-            "could not find",
-            "cannot find",
-            "no such account",
-            "there's nothing here",
-            "no data found",
-            "resource not found",
-            "resource could not be found",
-        )
-    )
-
+    return any(marker in t for marker in NOT_FOUND_TEXT_MARKERS)
 
 def _title_says_auth(title):
     text = _normalize(title or "")
-    return any(
-        marker in text
-        for marker in ("log in", "login", "sign in", "sign up", "register", "create account", "authentication")
-    )
-
+    return any(marker in text for marker in AUTH_TITLE_MARKERS)
 
 def _core_after_shared_chrome(a, b):
     """Similarity of the middle left after stripping common prefix/suffix.
@@ -616,21 +526,7 @@ LOAD_TIMEOUT_SECONDS = 12
 
 def _is_transient_driver_error(message):
     text = (message or "").lower()
-    return any(
-        marker in text
-        for marker in (
-            "err_internet_disconnected",
-            "disconnected",
-            "chrome not reachable",
-            "invalid session",
-            "session deleted",
-            "timed out receiving message from renderer",
-            "target window already closed",
-            "not connected to devtools",
-            "failed to start chrome",
-        )
-    )
-
+    return any(marker in text for marker in TRANSIENT_DRIVER_ERROR_MARKERS)
 
 def _driver_error_text(message, limit=120):
     text = " ".join(str(message or "").split())
