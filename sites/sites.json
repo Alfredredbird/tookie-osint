@@ -2716,5 +2716,480 @@
     "site": "https://www.mapillary.com/app/user/",
     "nsfw": "false",
     "errorMessage": "none"
+  },
+  {
+    "site": "https://discourse.pi-hole.net/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://community.grafana.com/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://discourse.gnome.org/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://forum.openwrt.org/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://discourse.haskell.org/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://elixirforum.com/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://forum.vuejs.org/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://discuss.emberjs.com/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://discourse.brew.sh/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://forum.level1techs.com/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://forum.garudalinux.org/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://discourse.flathub.org/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://discuss.linuxcontainers.org/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://discuss.ocaml.org/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://ziggit.dev/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://discourse.llvm.org/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://discourse.cmake.org/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://forum.qt.io/user/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://discourse.threejs.org/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://discourse.processing.org/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://forum.godotengine.org/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://community.fly.io/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://community.render.com/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://community.vercel.com/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://forum.bubble.io/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://community.n8n.io/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://forum.cursor.com/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://discuss.hashicorp.com/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://discuss.kubernetes.io/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://forum.syncthing.net/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://forum.duplicati.com/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://community.bitwarden.com/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://community.brave.com/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://forum.f-droid.org/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://discuss.grapheneos.org/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://help.nextcloud.com/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://community.openhab.org/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://devtalk.blender.org/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://discuss.pixls.us/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://krita-artists.org/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://curiouscat.live/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://gettr.com/user/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://warpcast.com/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://post.news/@",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://counter.social/@",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.cara.app/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://glass.photo/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://ello.co/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://steepster.com/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.inkitt.com/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.reedsy.com/discovery/user/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://allpoetry.com/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://hellopoetry.com/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://tapas.io/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://nomadlist.com/@",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://hosted.weblate.org/user/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://en.wiktionary.org/wiki/User:",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://meta.wikimedia.org/wiki/User:",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.mediawiki.org/wiki/User:",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://en.wikibooks.org/wiki/User:",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://en.wikiquote.org/wiki/User:",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://en.wikisource.org/wiki/User:",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://en.wikiversity.org/wiki/User:",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://en.wikinews.org/wiki/User:",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://en.wikivoyage.org/wiki/User:",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://de.wikipedia.org/wiki/Benutzer:",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://fr.wikipedia.org/wiki/Utilisateur:",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://es.wikipedia.org/wiki/Usuario:",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://it.wikipedia.org/wiki/Utente:",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://nl.wikipedia.org/wiki/Gebruiker:",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://pl.wikipedia.org/wiki/Wikipedysta:",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://rationalwiki.org/wiki/User:",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://wiki.archlinux.org/title/User:",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://wiki.openstreetmap.org/wiki/User:",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://hex.pm/users/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://marketplace.visualstudio.com/publishers/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://quay.io/user/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://hackage.haskell.org/user/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://wandb.ai/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://paperswithcode.com/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://replicate.com/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://civitai.com/user/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.shadertoy.com/user/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://opengameart.org/users/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://ldjam.com/users/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://makerworld.com/en/@",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://projecthub.arduino.cc/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://oshwlab.com/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.tindie.com/stores/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.atlasobscura.com/users/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.ravelry.com/people/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.vivino.com/users/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://reverb.com/shop/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://flat.io/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.lookbook.nu/",
+    "nsfw": "false",
+    "errorMessage": "none"
   }
 ]
