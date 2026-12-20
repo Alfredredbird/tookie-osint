@@ -206,7 +206,7 @@ def get_driver():
         options = Options()
         if _proxy:
             options.add_argument(f"--proxy-server={_proxy}")
-
+        options.add_argument("--headless=new")
         options.add_argument("--no-sandbox")
         options.add_argument("--disable-dev-shm-usage")
         options.add_argument("--disable-gpu")
