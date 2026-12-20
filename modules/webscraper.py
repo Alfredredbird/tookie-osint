@@ -144,6 +144,16 @@ def set_auto_fields(enabled):
     _auto_fields = bool(enabled)
 
 
+# -a / --all: when False (default) only hits and scraped data are shown. When
+# True, [DNS], [REFUSED], [TIMEOUT] and the negative [-] lines are shown too.
+_show_all = False
+
+
+def set_show_all(enabled):
+    global _show_all
+    _show_all = bool(enabled)
+
+
 def _norm_host_key(key):
     key = (key or "").strip().lower()
     if "://" in key:
@@ -713,7 +723,8 @@ def _load(url, delay):
                 if shutdown_event.is_set():
                     return None, "interrupted"
                 if attempt == 0:
-                    emit_progress(f"[TIMEOUT] {host} - page did not load; restarting browser and retrying once")
+                    if _show_all:
+                        emit_progress(f"[TIMEOUT] {host} - page did not load; restarting browser and retrying once")
                     _restart_driver()
                     drv = get_driver()
                     continue
@@ -965,12 +976,13 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
         host = _host_of(url)
         if err_kind == "interrupted":
             return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": "interrupted"}
-        if err_kind == "dns":
-            emit_progress(f"{grey}[DNS]{reset}     {host} - host not found")
-        elif err_kind == "connection":
-            emit_progress(f"{yel}[REFUSED]{reset} {host} - connection refused")
-        elif err_kind == "timeout":
-            emit_progress(f"{yel}[TIMEOUT]{reset} {host} - page still did not load; skipped")
+        if allsites or _show_all:
+            if err_kind == "dns":
+                emit_progress(f"{grey}[DNS]{reset}     {host} - host not found")
+            elif err_kind == "connection":
+                emit_progress(f"{yel}[REFUSED]{reset} {host} - connection refused")
+            elif err_kind == "timeout":
+                emit_progress(f"{yel}[TIMEOUT]{reset} {host} - page still did not load; skipped")
         # driver errors are already printed once in _load with their detail
         return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": err_kind or "load_error"}
 
@@ -1051,7 +1063,7 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
             reason = "no_control"
         return {"url": url, "found": False, "status": None, "verdict": "unknown", "reason": reason}
 
-    if allsites:
+    if allsites or _show_all:
         tag = f"{Fore.RED}-{reset}" if color else "-"
         emit_progress(f"[{tag}] {url}")
     return None

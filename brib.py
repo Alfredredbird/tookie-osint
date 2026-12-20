@@ -26,7 +26,9 @@ from modules.modules import (
 from modules.webscraper import (
     close_all_drivers,
     close_driver,
+    set_auto_fields,
     set_driver_proxy,
+    set_show_all,
     shutdown_event,
 )
 from modules.files import (
@@ -174,6 +176,14 @@ if args.tor and not tor_is_running():
 set_proxies(args.proxy, args.tor)
 set_driver_proxy(proxy_endpoint(args.proxy, args.tor, for_chrome=True))
 
+# webscraper output switches:
+#   -a  also shows [DNS] / [REFUSED] / [TIMEOUT] and the [-] lines
+#   -H  scrapes the sites/fields.json data from every profile that is found
+set_show_all(allsites)
+set_auto_fields(args.harvest)
+if debug:
+    print(f"[DEBUG] webscraper show_all={allsites} harvest={args.harvest}")
+
 # checks for update
 if not args.script:
     check_update()
@@ -186,7 +196,7 @@ if args.webhook:
 
 # checks/loads restore file and loads sites
 sites = load_sites_for_scan(len(users), args.skiprestore, debug)
-    
+
 # debuging options
 if debug:
     print("DEBUG")
