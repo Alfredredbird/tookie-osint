@@ -83,6 +83,12 @@ group = parser.add_mutually_exclusive_group(required=True)
 group.add_argument("-u", "--user", help="Username to scan")
 group.add_argument("-U", "--userfile", help="File path to username file")
 parser.add_argument(
+    "-WU",
+    "--webui",
+    action="store_true",
+    help="Opens the local results WebUI after the scan finishes.",
+)
+parser.add_argument(
     "-t", "--threads", type=int, default=2, help="Threads. Defualt is 2"
 )
 parser.add_argument(
@@ -104,10 +110,6 @@ parser.add_argument(
 parser.add_argument(
     "-W", "--webscraper", action="store_true", help="Toggles uses the webscraper"
 )
-parser.add_argument(
-    "-WU", "--webui", action="store_true", help="Enables the web UI for the webscraper."
-)
-
 parser.add_argument(
     "-sC", "--script", action="store_true", help="Disables UI and only displays results."
 )
@@ -153,9 +155,6 @@ if delay is not None and delay < 0:
 
 if args.userfile and not users:
     parser.error("-U/--userfile does not contain any usernames")
-
-if args.webui:
-    parser.error("-WU/--webui is not yet implemented. Please use -W/--webscraper instead.")
 
 # makes sure threads means workers for BOTH modes now: HTTP threads use
 # ThreadPoolExecutor, -W threads use one Chrome per worker thread (see
@@ -309,5 +308,19 @@ if shutdown_event.is_set():
     except Exception:
         pass
     os._exit(130)
+
+if args.webui:
+    webui_results = [
+        {
+            "url": result.get("url", ""),
+            "found": result.get("found"),
+            "status": result.get("status"),
+            "verdict": result.get("verdict"),
+            "username": user,
+        }
+        for user, user_results in all_results.items()
+        for result in user_results
+    ]
+    run_webui(webui_results)
 
 sys.exit(0)

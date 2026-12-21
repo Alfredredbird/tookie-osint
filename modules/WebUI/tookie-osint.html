@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="{{ ui_language }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101512">
+    <title>Tookie-OSINT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='tookie-osint-style.css') }}">
+    <script src="{{ url_for('static', filename='tookie-osint-feats.js') }}" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="Tookie-OSINT" data-i18n-aria-label="brandAria">
+          <span class="brand-mark">T</span>
+          <span class="brand-copy"><strong>tookie</strong><small>OPEN SOURCE INTELLIGENCE</small></span>
+        </a>
+        <div class="sidebar-rule"></div>
+        <p class="nav-caption" data-i18n="workspace">ARBEITSBEREICH</p>
+        <a class="nav-link active" href="#overview"><span class="nav-icon">▦</span><span data-i18n="overview">Übersicht</span></a>
+        <a class="nav-link" href="#results"><span class="nav-icon">⌕</span><span data-i18n="results">Ergebnisse</span></a>
+        <div class="sidebar-bottom">
+          <span class="status-dot"></span>
+          <span data-i18n="localMode">Lokaler Modus</span>
+          <span class="local-badge" data-i18n="private">PRIVAT</span>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb">Tookie-OSINT <span>/</span> <span data-i18n="overview">Übersicht</span></div>
+          <div class="topbar-right"><span class="status-dot"></span> <span data-i18n="localOnly">Nur auf diesem Gerät</span></div>
+        </header>
+
+        <section class="page-heading" id="overview">
+          <div>
+            <p class="eyebrow" data-i18n="eyebrow">ERGEBNIS-ARBEITSPLATZ</p>
+            <h1 data-i18n="pageHeading">Übersicht</h1>
+            <p class="subheading" data-i18n="subtitle">Lade einen vorhandenen Export, um die Ergebnisse lokal zu durchsuchen.</p>
+          </div>
+          <button class="button button-secondary" id="clear-button" type="button" disabled>
+            <span aria-hidden="true">↻</span> <span data-i18n="reset">Ansicht zurücksetzen</span>
+          </button>
+        </section>
+
+        <section class="privacy-note" aria-label="Datenschutzhinweis" data-i18n-aria-label="privacyLabel">
+          <span class="privacy-icon" aria-hidden="true">◇</span>
+          <p><strong data-i18n="privacyTitle">Deine Daten bleiben lokal.</strong> <span data-i18n="privacyBody">Der CLI-Scan läuft zuerst; seine Ergebnisse werden anschließend nur über diesen lokalen Server angezeigt. Importierte Dateien bleiben im Browser.</span></p>
+        </section>
+
+        <section class="upload-panel" id="upload-panel" aria-labelledby="upload-title">
+          <div class="upload-icon" aria-hidden="true">↑</div>
+          <div class="upload-copy">
+            <h2 id="upload-title" data-i18n="uploadTitle">Ergebnisdatei importieren</h2>
+            <p data-i18n="uploadDescription">Ziehe eine Datei hierher oder wähle sie von deinem Gerät aus.</p>
+            <p class="file-types" data-i18n="fileTypes">Unterstützt: JSON, CSV und TXT · maximal 5 MB</p>
+          </div>
+          <label class="button button-primary" for="file-input" data-i18n="chooseFile">Datei auswählen</label>
+          <input id="file-input" type="file" accept=".json,.csv,.txt,application/json,text/csv,text/plain" hidden>
+        </section>
+        <p class="error-message" id="error-message" role="alert" hidden></p>
+
+        <section class="summary-grid" aria-label="Ergebnisübersicht" data-i18n-aria-label="summaryLabel">
+          <article class="summary-card">
+            <div class="summary-top"><span data-i18n="total">ERGEBNISSE</span><span class="summary-symbol">▤</span></div>
+            <strong id="total-count">—</strong><small data-i18n="totalCaption">Einträge in der Datei</small>
+          </article>
+          <article class="summary-card">
+            <div class="summary-top"><span data-i18n="found">TREFFER</span><span class="summary-symbol green">↗</span></div>
+            <strong id="found-count">—</strong><small data-i18n="foundCaption">Als gefunden markiert</small>
+          </article>
+          <article class="summary-card">
+            <div class="summary-top"><span data-i18n="notFound">NICHT GEFUNDEN</span><span class="summary-symbol muted">−</span></div>
+            <strong id="not-found-count">—</strong><small data-i18n="notFoundCaption">Als nicht gefunden markiert</small>
+          </article>
+          <article class="summary-card">
+            <div class="summary-top"><span data-i18n="unknown">UNBEKANNT</span><span class="summary-symbol amber">?</span></div>
+            <strong id="unknown-count">—</strong><small data-i18n="unknownCaption">Nicht eindeutig klassifiziert</small>
+          </article>
+        </section>
+
+        <section class="results-panel" id="results" aria-labelledby="results-title">
+          <div class="results-heading">
+            <div>
+              <h2 id="results-title" data-i18n="results">Ergebnisse</h2>
+              <p id="file-label" data-i18n="defaultFileLabel">Importiere eine Datei oder starte Tookie-OSINT mit --webui.</p>
+            </div>
+            <span class="result-count" id="visible-count">0 Einträge</span>
+          </div>
+          <div class="filters">
+            <label class="search-box">
+              <span aria-hidden="true">⌕</span>
+              <input id="search-input" type="search" placeholder="Nach Website oder URL suchen" data-i18n-placeholder="searchPlaceholder" disabled>
+            </label>
+            <label class="filter-label" for="status-filter" data-i18n="filterLabel">Status</label>
+            <select id="status-filter" disabled>
+              <option value="all" data-i18n="allStatuses">Alle Status</option>
+              <option value="found" data-i18n="found">Treffer</option>
+              <option value="not_found" data-i18n="notFound">Nicht gefunden</option>
+              <option value="unknown" data-i18n="unknown">Unbekannt</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th data-i18n="websiteUrl">WEBSITE / URL</th><th data-i18n="username">USERNAME</th><th data-i18n="status">STATUS</th><th data-i18n="httpStatus">HTTP-STATUS</th></tr></thead>
+                <tbody id="results-body">
+                  <tr class="empty-row"><td colspan="4">
+                  <span class="empty-icon">⌕</span>
+                    <strong data-i18n="emptyTitle">Noch keine Ergebnisse</strong>
+                    <span data-i18n="emptyHint">Importiere einen JSON-, CSV- oder TXT-Export.</span>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="no-matches" id="no-matches" data-i18n="noMatches" hidden>Keine Einträge entsprechen deiner Suche.</p>
+        </section>
+        <footer>TOOKIE-OSINT <span>·</span> <span data-i18n="footer">LOKALE ERGEBNIS-ANSICHT</span></footer>
+      </main>
+    </div>
+    <script id="initial-results" type="application/json">{{ initial_results|tojson }}</script>
+  </body>
+</html>

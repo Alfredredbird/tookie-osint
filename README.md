@@ -70,6 +70,18 @@ You can find more install instructions on the Wiki.
     pip3 install -r requirements.txt
     python3 brib.py
 
+### Local Web UI
+
+Append `--webui` to a normal scan to open the local results viewer when the
+scan finishes:
+
+    tookie-osint -u johndoe -WU
+
+The UI listens only on `127.0.0.1:5000` and loads the results of that CLI run.
+You can also import an existing JSON, CSV, or TXT export to review and filter
+it in the browser. Imported files are read locally by the browser. The UI
+detects the system language and currently supports German and English; other
+system languages default to English.
 
 # 💻 Tested OS
 
@@ -170,7 +182,7 @@ So please keep that in mind when making pull requests!
  (They Are Great First Issues :D)
 - [X] Scripting support
 - [X] Tor Searching 
-- [ ] WebUi (planned)
+- [X] WebUi (local result viewer)
 - [X] Webscraper
 - [X] Data Webscrapping
 - [ ] Phone Number OSINT
