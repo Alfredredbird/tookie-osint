@@ -188,10 +188,9 @@ So please keep that in mind when making pull requests!
 - [ ] Phone Number OSINT
 - [ ] Custom Plugins
 - [ ] Translation implementation
-- [ ] Detailed Reports (in beta)
+- [X] Detailed Reports (WebUI)
 - [ ] Email OSINT (in beta)
 - [x] CSV
-- [ ] GUI
 - [X] More Accurate Results
 - [ ] Auto Open Discovered URLs
 - [X] Restore File
