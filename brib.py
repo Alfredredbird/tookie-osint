@@ -35,6 +35,7 @@ from modules.files import (
     make_restore,
     send_webhook
 )
+from modules.scraped import scraped_fields
 from modules.webui import (
     run_webui
 )
@@ -317,6 +318,7 @@ if args.webui:
             "status": result.get("status"),
             "verdict": result.get("verdict"),
             "username": user,
+            "data": scraped_fields(result),
         }
         for user, user_results in all_results.items()
         for result in user_results

@@ -168,10 +168,17 @@
   }
 
   function parseTxt(text) {
-    return text.split(/\r?\n/).map((line) => {
+    const entries = [];
+    for (const line of text.split(/\r?\n/)) {
       const match = line.trim().match(/^(true|false)\s+(https?:\/\/\S+)$/i);
-      return match ? { found: match[1].toLowerCase(), url: match[2] } : null;
-    }).filter(Boolean);
+      const field = window.TookieData.splitField(line);
+      if (match) {
+        entries.push({ found: match[1].toLowerCase(), url: match[2], data: {} });
+      } else if (field && entries.length) {
+        entries[entries.length - 1].data[field[0]] = field[1];
+      }
+    }
+    return entries;
   }
 
   function normalizeResult(item) {
@@ -189,6 +196,7 @@
       url: item.url.trim(),
       username: typeof item.username === "string" ? item.username : "",
       status,
+      data: window.TookieData.read(item.data),
       httpStatus: item.httpStatus ?? (["found", "not_found", "unknown"].includes(String(item.status).toLowerCase())
         ? ""
         : item.status ?? ""),
@@ -231,7 +239,8 @@
     const selectedStatus = statusFilter.value;
     const visible = results.filter((result) => {
       const matchesQuery = result.url.toLowerCase().includes(query)
-        || result.username.toLowerCase().includes(query);
+        || result.username.toLowerCase().includes(query)
+        || Object.values(result.data).join(" ").toLowerCase().includes(query);
       return matchesQuery && (selectedStatus === "all" || result.status === selectedStatus);
     });
     resultsBody.replaceChildren();
@@ -252,7 +261,7 @@
       const fullUrl = document.createElement("span");
       fullUrl.className = "site-url";
       fullUrl.textContent = result.url;
-      urlCell.append(url, fullUrl);
+      urlCell.append(url, fullUrl, window.TookieData.list(result.data));
       row.append(urlCell);
       row.append(makeCell(result.username || "—"));
 

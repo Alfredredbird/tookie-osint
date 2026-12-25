@@ -10,6 +10,7 @@ import socket
 import platform
 import requests
 import threading
+from modules.scraped import scraped_fields
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from colorama import Fore, Style
@@ -426,15 +427,18 @@ def write_txt(user, results):
         f.write("found url\n")
         for r in results:
             f.write(f"{str(r['found']).lower():<6} {r['url']}\n")
+            for name, value in scraped_fields(r).items():
+                f.write(f"         {name}: {value}\n")
     return path
 
 def write_csv(user, results):
     path = result_path_for(user, "csv")
     with open(path, "w", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["found", "url", "status"])
+        writer.writerow(["found", "url", "status", "data"])
         for r in results:
-            writer.writerow([r["found"], r["url"], r["status"]])
+            data = "; ".join(f"{k}: {v}" for k, v in scraped_fields(r).items())
+            writer.writerow([r["found"], r["url"], r["status"], data])
     return path
 
 def write_json(user, results):

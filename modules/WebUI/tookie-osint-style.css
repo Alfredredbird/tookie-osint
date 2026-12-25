@@ -135,3 +135,6 @@ footer span { padding: 0 5px; color: #a1e8ad; }
   .results-heading, .filters { padding-right: 12px; padding-left: 12px; }
   th, td { padding-right: 12px; padding-left: 12px; }
 }
+.site-data { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; margin: 8px 0 0; font-size: 11px; white-space: normal; }
+.site-data dt { color: var(--muted); text-transform: capitalize; }
+.site-data dd { margin: 0; overflow-wrap: anywhere; color: var(--text); }
