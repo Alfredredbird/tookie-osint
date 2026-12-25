@@ -1,14 +1,23 @@
 import difflib
+import html
 import json
 import os
 import re
 import shutil
 import signal
+import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
+import urllib.request
 from urllib.parse import unquote, urlparse
+
+try:
+    import websocket
+except ImportError:  # Selenium normally installs websocket-client.
+    websocket = None
 
 from colorama import Fore, Style
 from selenium import webdriver
@@ -52,6 +61,29 @@ shutdown_event = threading.Event()
 # A username nobody can own. The deterministic value is not secret; it only has
 # to be long and random-looking enough that no site can have it registered.
 CONTROL_USER = "zqx9k7m2w4p8t3v6"
+
+
+def _chrome_user_agent():
+    if sys.platform == "darwin":
+        return "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+    if sys.platform.startswith("win"):
+        return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+    return "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+
+
+# Headless Chrome advertises "HeadlessChrome" in its UA, which anti-bot walls
+# (Qrator on Osta/BabyBlog, Cloudflare on Okidoki) reject before rendering.
+CHROME_USER_AGENT = _chrome_user_agent()
+
+# Sites whose anti-bot challenge rejects ChromeDriver but passes a plain
+# headless Chrome. The challenge cookie is fetched in a direct Chrome and
+# injected into the worker driver before the first navigation.
+_WARMUP_SITES = {
+    "babyblog.ru": {
+        "url": "https://www.babyblog.ru/",
+        "cookies": ("qrator_jsid2",),
+    },
+}
 
 _BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _SITES_FILE = os.path.join(_BASE_DIR, "sites", "sites.json")
@@ -208,6 +240,161 @@ def set_driver_proxy(proxy):
     _proxy = proxy
 
 
+def _find_chrome_binary():
+    for env_name in ("CHROME_BINARY", "CHROME_PATH"):
+        value = os.environ.get(env_name)
+        if value and os.path.isfile(value):
+            return value
+    for path in (
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        os.path.expanduser("~/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
+    ):
+        if os.path.isfile(path):
+            return path
+    for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome"):
+        path = shutil.which(name)
+        if path:
+            return path
+    return None
+
+
+def _free_local_port():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def _warm_title_ready(title, host):
+    text = (title or "").strip()
+    lower = text.lower()
+    if len(text) < 4:
+        return False
+    if lower in (host, "www." + host) or lower.startswith(host + "/"):
+        return False
+    if lower.startswith("http 403") or "403 error" in lower:
+        return False
+    if "just a moment" in lower or "attention required" in lower:
+        return False
+    return True
+
+
+def _warm_cookies_for_site(host, timeout=18):
+    spec = _WARMUP_SITES.get(host)
+    if not spec or websocket is None:
+        return []
+    binary = _find_chrome_binary()
+    if not binary:
+        return []
+    profile = tempfile.mkdtemp(prefix="tookie-warm-")
+    # A fixed free port matters: Chrome with --remote-debugging-port=0 gets
+    # a 403 from Qrator on BabyBlog, while a fixed port passes.
+    port = _free_local_port()
+    args = [
+        binary, "--headless=new", "--no-sandbox", "--disable-dev-shm-usage",
+        "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+        f"--user-data-dir={profile}", f"--remote-debugging-port={port}",
+        "--window-size=1920,1080", "--lang=ru-RU",
+        f"--user-agent={CHROME_USER_AGENT}",
+    ]
+    if _proxy:
+        args.append(f"--proxy-server={_proxy}")
+    args.append(spec["url"])
+    try:
+        proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        shutil.rmtree(profile, ignore_errors=True)
+        return []
+    cookies = []
+    try:
+        deadline = time.time() + timeout
+        ws_url = None
+        while time.time() < deadline and not shutdown_event.is_set():
+            time.sleep(0.4)
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=2) as response:
+                    tabs = json.loads(response.read().decode("utf-8"))
+            except Exception:
+                continue
+            pages = [tab for tab in tabs if tab.get("type") == "page" and tab.get("webSocketDebuggerUrl")]
+            if not pages:
+                continue
+            if _warm_title_ready(pages[0].get("title", ""), host):
+                ws_url = pages[0]["webSocketDebuggerUrl"]
+                break
+        if ws_url and not shutdown_event.is_set():
+            time.sleep(0.3)
+            try:
+                ws = websocket.create_connection(ws_url, timeout=5)
+                try:
+                    ws.send(json.dumps({"id": 1, "method": "Network.getAllCookies"}))
+                    message = {}
+                    while True:
+                        message = json.loads(ws.recv())
+                        if message.get("id") == 1:
+                            break
+                finally:
+                    ws.close()
+                all_cookies = message.get("result", {}).get("cookies", [])
+                cookies = [c for c in all_cookies if host in (c.get("domain") or "")]
+                names = {c.get("name") for c in cookies}
+                if not all(name in names for name in spec.get("cookies", ())):
+                    cookies = []
+            except Exception:
+                cookies = []
+    finally:
+        try:
+            proc.terminate()
+            proc.wait(timeout=4)
+        except Exception:
+            try:
+                proc.kill()
+            except Exception:
+                pass
+        shutil.rmtree(profile, ignore_errors=True)
+    return cookies
+
+
+def _cookie_to_cdp_params(cookie):
+    params = {
+        "name": cookie.get("name", ""),
+        "value": cookie.get("value", ""),
+        "domain": cookie.get("domain", ""),
+        "path": cookie.get("path", "/"),
+        "secure": bool(cookie.get("secure")),
+        "httpOnly": bool(cookie.get("httpOnly")),
+    }
+    same_site = cookie.get("sameSite")
+    if same_site in ("Strict", "Lax", "None"):
+        params["sameSite"] = same_site
+    expires = cookie.get("expiry", cookie.get("expires"))
+    if expires is not None:
+        try:
+            params["expires"] = float(expires)
+        except (TypeError, ValueError):
+            pass
+    return params
+
+
+def _ensure_warm_site_cookies(drv, host):
+    if host not in _WARMUP_SITES:
+        return
+    warmed = getattr(_thread_local, "warmed_hosts", None)
+    if warmed is None:
+        warmed = set()
+        _thread_local.warmed_hosts = warmed
+    if host in warmed or shutdown_event.is_set():
+        return
+    cookies = _warm_cookies_for_site(host)
+    if not cookies:
+        return
+    try:
+        for cookie in cookies:
+            drv.execute_cdp_cmd("Network.setCookie", _cookie_to_cdp_params(cookie))
+        warmed.add(host)
+    except Exception:
+        pass
+
+
 def get_driver():
     global driver
     # One Chrome per thread: parallel -W workers never share a driver.
@@ -223,6 +410,7 @@ def get_driver():
         options.add_argument("--window-size=1920,1080")
         options.add_argument("--remote-debugging-port=0")
         options.add_argument("--disable-blink-features=AutomationControlled")
+        options.add_argument(f"--user-agent={CHROME_USER_AGENT}")
         options.add_experimental_option("excludeSwitches", ["enable-automation"])
         options.add_experimental_option("useAutomationExtension", False)
 
@@ -231,6 +419,7 @@ def get_driver():
         with _drivers_lock:
             _drivers.append(drv)
         _thread_local.driver = drv
+        _thread_local.warmed_hosts = set()
         driver = drv
         return drv
     return getattr(_thread_local, "driver", driver)
@@ -280,6 +469,57 @@ def main_text(page):
 
 def masked_main(page, name):
     return _mask(main_text(page), name)
+
+
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_EMAIL_SKIP_SUFFIXES = (
+    "png", "jpg", "jpeg", "gif", "webp", "svg", "css", "js", "mjs", "map",
+    "woff", "woff2", "ttf", "eot", "ico", "avif", "mp4", "webm", "json", "xml",
+)
+
+
+def _clean_email(candidate):
+    email = html.unescape(candidate or "").strip().strip(".,;:()[]<>\"'").lower()
+    if not _EMAIL_RE.fullmatch(email):
+        return ""
+    local, _, domain = email.partition("@")
+    if not local or not domain or ".." in email:
+        return ""
+    if domain.rsplit(".", 1)[-1] in _EMAIL_SKIP_SUFFIXES:
+        return ""
+    return email
+
+
+def extract_emails(page):
+    """Public email addresses visible on a found profile page.
+
+    Reads visible text, mailto: links and Cloudflare-protected data-cfemail
+    values; script bundles and asset filenames are skipped so hashes and
+    image names do not turn into fake addresses.
+    """
+    found = set()
+    visible = html.unescape(" ".join([main_text(page), page.get("title") or ""]))
+    for match in _EMAIL_RE.findall(visible):
+        email = _clean_email(match)
+        if email:
+            found.add(email)
+    source = page.get("source") or ""
+    for match in re.findall(r"mailto:([^\"'\s<>?]+)", source, re.IGNORECASE):
+        email = _clean_email(unquote(match))
+        if email:
+            found.add(email)
+    for encoded in re.findall(r'(?:data-cfemail=["\']|/cdn-cgi/l/email-protection#)([0-9a-fA-F]+)', source):
+        try:
+            raw = bytes.fromhex(encoded)
+        except ValueError:
+            continue
+        if len(raw) > 1:
+            key = raw[0]
+            decoded = "".join(chr(byte ^ key) for byte in raw[1:])
+            email = _clean_email(decoded)
+            if email:
+                found.add(email)
+    return sorted(found)
 
 
 def similarity(a, b):
@@ -368,8 +608,10 @@ def _nick_in_location(url, user):
     if not url or not user:
         return True
     parsed = urlparse(url)
-    location = unquote(parsed.netloc + parsed.path)
-    return _has_nick(location, user)
+    location = parsed.netloc + parsed.path
+    if parsed.query:
+        location += "?" + parsed.query
+    return _has_nick(unquote(location), user)
 
 
 def _nick_in_heading(page, user):
@@ -644,6 +886,7 @@ def _load(url, delay):
     if shutdown_event.is_set():
         return None, "interrupted"
     host = _host_of(url)
+    host_key = _site_host_key(url)
     # Each worker thread owns its Chrome (get_driver is thread-local).
     drv = get_driver()
     for attempt in (0, 1):
@@ -652,6 +895,10 @@ def _load(url, delay):
         timed_out = False
         try:
             drv.set_page_load_timeout(LOAD_TIMEOUT_SECONDS)
+            if host_key in _WARMUP_SITES:
+                _ensure_warm_site_cookies(drv, host_key)
+                if shutdown_event.is_set():
+                    return None, "interrupted"
             drv.get(url)
         except (TimeoutException, ReadTimeoutError):
             if shutdown_event.is_set():
@@ -1010,6 +1257,9 @@ def check_site(url, message, field_config=None, allsites=False, delay=2, user=No
         tag = f"{Fore.GREEN}+{reset}" if color else "+"
         header = f"[{tag}] {url}"
         result = {"url": url, "found": True, "status": 200, "verdict": "found"}
+        emails = extract_emails(page)
+        if emails:
+            result["emails"] = emails
         if not field_config and _auto_fields:
             # Try the requested host first, then wherever the site sent us
             # (twitter.com -> x.com, m. -> www., vanity redirects, ...).
@@ -1156,6 +1406,7 @@ def close_driver():
     if drv is None:
         return
     _thread_local.driver = None
+    _thread_local.warmed_hosts = set()
     driver = None
     with _drivers_lock:
         if drv in _drivers:
@@ -1237,6 +1488,7 @@ def close_all_drivers(timeout=5):
         drivers = list(_drivers)
         _drivers.clear()
     _thread_local.driver = None
+    _thread_local.warmed_hosts = set()
     driver = None
     if not drivers:
         return True

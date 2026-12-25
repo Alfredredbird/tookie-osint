@@ -18,7 +18,11 @@
     "you don’t have permission to access",
     "that request didn't go through",
     "enter the characters seen in the image",
-    "client challenge"
+    "client challenge",
+    "http 403",
+    "403 error",
+    "доступ к сайту",
+    "attention required"
   ],
   "blocked_source": [
     "just a moment",

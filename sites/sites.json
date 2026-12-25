@@ -3496,5 +3496,145 @@
     "site": "https://www.openbugbounty.org/researchers/",
     "nsfw": "false",
     "errorMessage": "none"
+  },
+  {
+    "site": "https://habr.com/ru/users/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://rutube.ru/u/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.donationalerts.com/r/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://d3.ru/user/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.stihi.ru/avtor/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.proza.ru/avtor/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://qna.habr.com/user/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://vc.ru/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://dtf.ru/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://7dach.ru/profile/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://smart-lab.ru/profile/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://xakep.ru/author/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://kriper.net/user/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://libertycity.ru/user/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://akniga.org/profile/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://spletnik.ru/user/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://goodgame.ru/channel/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.rusfootball.info/user/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.linux.org.ru/people/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.livejournal.com/profile?user=",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.osta.ee/?fuseaction=listing.seller&q[seller]=",
+    "nsfw": "false",
+    "errorMessage": "Oih... see leht mida otsisid on läinud kaduma"
+  },
+  {
+    "site": "https://www.babyblog.ru/user/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.iha.ee/users/",
+    "nsfw": "true",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://www.amoremi.ee/user/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://flirtic.ee/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://donatr.ee/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://infosila.ee/user/",
+    "nsfw": "false",
+    "errorMessage": "none"
+  },
+  {
+    "site": "https://neanky.ee/user/",
+    "nsfw": "false",
+    "errorMessage": "none"
   }
 ]
