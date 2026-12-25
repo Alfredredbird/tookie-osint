@@ -297,6 +297,63 @@ class ClassifyTests(unittest.TestCase):
         self.assertEqual(res["emails"], ["hello@example.org"])
 
 
+    def test_extract_emails_skips_footer_and_script_mailto(self):
+        import modules.webscraper as ws
+        u = page(
+            title="Profile - Example",
+            final=f"https://example.com/{USER}",
+            main="",
+            source=(
+                f'<main><p>Owner: owner@example.org</p></main>'
+                f'<footer>Help: help@platform.example.com '
+                f'<a href="mailto:support@example.com">support</a></footer>'
+                f'<script>var x = "mailto:script@example.org"; var cfg = "bundle@cdn.example.js";</script>'
+                f'<a href="mailto:sales%40example.ru?subject=hi">mail</a>'
+            ),
+        )
+        self.assertEqual(
+            ws.extract_emails(u),
+            ["owner@example.org", "sales@example.ru"],
+        )
+
+    def test_check_site_fields_reloads_profile_after_control_page(self):
+        from unittest import mock
+        import modules.webscraper as ws
+        final = f"https://example.com/{USER}"
+        profile = page(title="Profile", final=final, main=f"{USER} profile", source="<p>profile</p>")
+        control = f"https://example.com/{CTRL}"
+        calls = {"load": 0, "fields_url": None}
+
+        class FakeDriver:
+            current_url = ""
+
+        drv = FakeDriver()
+
+        def fake_load(url, delay):
+            calls["load"] += 1
+            drv.current_url = final
+            return profile, ""
+
+        def fake_classify(*args, **kwargs):
+            drv.current_url = control
+            return "found"
+
+        def fake_extract(driver, config):
+            calls["fields_url"] = driver.current_url
+            return {"site": "Example"}
+
+        with mock.patch.object(ws, "_load", fake_load), \
+             mock.patch.object(ws, "classify_page", fake_classify), \
+             mock.patch.object(ws, "get_driver", lambda: drv), \
+             mock.patch.object(ws, "extract_fields", fake_extract), \
+             mock.patch.object(ws, "emit_progress", lambda *a, **k: None):
+            res = ws.check_site(final, "none", field_config={"site": {"selector": "x"}}, user=USER)
+        self.assertEqual(res["verdict"], "found")
+        self.assertEqual(calls["load"], 2)
+        self.assertEqual(calls["fields_url"], final)
+        self.assertEqual(res["data"], {"site": "Example"})
+
+
 class DedupeTests(unittest.TestCase):
     def test_exact_duplicates_removed(self):
         entries = [{"site": "https://www.kaggle.com/"}, {"site": "https://www.kaggle.com/"}, {"site": "https://dev.to/"}]

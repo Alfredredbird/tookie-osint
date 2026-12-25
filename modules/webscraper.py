@@ -490,24 +490,69 @@ def _clean_email(candidate):
     return email
 
 
+_EMAIL_STRIP_TAGS = (
+    "script", "style", "noscript", "template", "svg", "footer", "header", "nav", "aside",
+)
+_EMAIL_STRIP_RE = re.compile(r"(?is)<(%s)\b[^>]*>.*?</\1\s*>" % "|".join(_EMAIL_STRIP_TAGS))
+_EMAIL_COMMENT_RE = re.compile(r"(?s)<!--.*?-->")
+_EMAIL_TAG_RE = re.compile(r"(?s)<[^>]+>")
+
+
+def _email_content_source(source):
+    text = _EMAIL_COMMENT_RE.sub(" ", source or "")
+    for _ in range(3):
+        reduced = _EMAIL_STRIP_RE.sub(" ", text)
+        if reduced == text:
+            break
+        text = reduced
+    return text
+
+
+def _email_page_host(page):
+    parsed = urlparse(page.get("final") or page.get("url") or "")
+    host = (parsed.hostname or "").lower()
+    if host.startswith("www."):
+        host = host[4:]
+    return host
+
+
+def _is_site_email(email, host):
+    if not host:
+        return False
+    domain = email.rsplit("@", 1)[-1].lower()
+    return domain == host or domain.endswith("." + host) or host.endswith("." + domain)
+
+
+def _content_text_from_source(source):
+    return html.unescape(_EMAIL_TAG_RE.sub(" ", source))
+
+
 def extract_emails(page):
     """Public email addresses visible on a found profile page.
 
-    Reads visible text, mailto: links and Cloudflare-protected data-cfemail
-    values; script bundles and asset filenames are skipped so hashes and
-    image names do not turn into fake addresses.
+    Only the profile content is read: scripts, styles, header/footer/nav and
+    aside blocks are stripped, and addresses on the site's own domain
+    (support@site, footer help@...) are ignored so platform boilerplate does
+    not become a profile email. Asset filenames are skipped as well.
     """
     found = set()
-    visible = html.unescape(" ".join([main_text(page), page.get("title") or ""]))
+    source = _email_content_source(page.get("source") or "")
+    text_parts = [_content_text_from_source(source)]
+    main = (page.get("main") or "").strip()
+    if main:
+        text_parts.append(main)
+    visible = html.unescape(" ".join(text_parts))
+    host = _email_page_host(page)
+
+    def add(candidate):
+        email = _clean_email(candidate)
+        if email and not _is_site_email(email, host):
+            found.add(email)
+
     for match in _EMAIL_RE.findall(visible):
-        email = _clean_email(match)
-        if email:
-            found.add(email)
-    source = page.get("source") or ""
+        add(match)
     for match in re.findall(r"mailto:([^\"'\s<>?]+)", source, re.IGNORECASE):
-        email = _clean_email(unquote(match))
-        if email:
-            found.add(email)
+        add(unquote(match))
     for encoded in re.findall(r'(?:data-cfemail=["\']|/cdn-cgi/l/email-protection#)([0-9a-fA-F]+)', source):
         try:
             raw = bytes.fromhex(encoded)
@@ -516,10 +561,12 @@ def extract_emails(page):
         if len(raw) > 1:
             key = raw[0]
             decoded = "".join(chr(byte ^ key) for byte in raw[1:])
-            email = _clean_email(decoded)
-            if email:
-                found.add(email)
+            add(decoded)
     return sorted(found)
+
+
+def masked_main(page, name):
+    return _mask(main_text(page), name)
 
 
 def similarity(a, b):
