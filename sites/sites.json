@@ -17,9 +17,9 @@
     "nsfw": "false",
     "errorMessage": "This account doesn’t exist",
     "aliases": [
-      "https://x.com/",
       "https://www.twitter.com/",
-      "https://twitter.com/"
+      "https://twitter.com/",
+      "https://x.com/"
     ]
   },
   {
@@ -165,7 +165,10 @@
   {
     "site": "https://www.bandcamp.com/",
     "nsfw": "false",
-    "errorMessage": "Sorry, that something isn’t here."
+    "errorMessage": "Sorry, that something isn’t here.",
+    "aliases": [
+      "https://bandcamp.com/"
+    ]
   },
   {
     "site": "https://www.behance.net/",
@@ -215,7 +218,10 @@
   {
     "site": "https://buzzfeed.com/",
     "nsfw": "false",
-    "errorMessage": "The page you’re looking for doesn’t exist."
+    "errorMessage": "The page you’re looking for doesn’t exist.",
+    "aliases": [
+      "https://www.buzzfeed.com/"
+    ]
   },
   {
     "site": "https://www.cgtrader.com/",
@@ -525,7 +531,10 @@
   {
     "site": "http://en.gravatar.com/",
     "nsfw": "false",
-    "errorMessage": "Uh oh. Page not found"
+    "errorMessage": "Uh oh. Page not found",
+    "aliases": [
+      "https://en.gravatar.com/"
+    ]
   },
   {
     "site": "https://www.gumroad.com/",
@@ -560,7 +569,10 @@
   {
     "site": "https://hackerearth.com/@",
     "nsfw": "false",
-    "errorMessage": "404. URL not found."
+    "errorMessage": "404. URL not found.",
+    "aliases": [
+      "https://www.hackerearth.com/@"
+    ]
   },
   {
     "site": "https://news.ycombinator.com/user?id=",
@@ -590,7 +602,10 @@
   {
     "site": "https://houzz.com/user/",
     "nsfw": "false",
-    "errorMessage": "Not found"
+    "errorMessage": "Not found",
+    "aliases": [
+      "https://www.houzz.com/user/"
+    ]
   },
   {
     "site": "https://hubpages.com/@",
@@ -605,7 +620,10 @@
   {
     "site": "https://www.ifttt.com/p/",
     "nsfw": "false",
-    "errorMessage": "The requested page or file does not exist"
+    "errorMessage": "The requested page or file does not exist",
+    "aliases": [
+      "https://ifttt.com/p/"
+    ]
   },
   {
     "site": "https://www.irl.com/",
@@ -893,11 +911,6 @@
     "errorMessage": "This page couldn’t be found"
   },
   {
-    "site": "https://play.google.com/store/apps/developer?id=",
-    "nsfw": "false",
-    "errorMessage": "This page couldn’t be found"
-  },
-  {
     "site": "https://pocketstars.com/",
     "nsfw": "true",
     "errorMessage": "none"
@@ -910,7 +923,10 @@
   {
     "site": "https://polarsteps.com/",
     "nsfw": "false",
-    "errorMessage": "It seems like this user is not here (anymore)."
+    "errorMessage": "It seems like this user is not here (anymore).",
+    "aliases": [
+      "https://www.polarsteps.com/"
+    ]
   },
   {
     "site": "https://www.polygon.com/users/",
@@ -925,7 +941,10 @@
   {
     "site": "https://pornhub.com/users/",
     "nsfw": "true",
-    "errorMessage": "none"
+    "errorMessage": "none",
+    "aliases": [
+      "https://www.pornhub.com/users/"
+    ]
   },
   {
     "site": "https://www.producthunt.com/@",
@@ -1080,7 +1099,10 @@
   {
     "site": "https://slideshare.net/",
     "nsfw": "false",
-    "errorMessage": "This username"
+    "errorMessage": "This username",
+    "aliases": [
+      "https://www.slideshare.net/"
+    ]
   },
   {
     "site": "https://slides.com/",
@@ -1115,7 +1137,10 @@
   {
     "site": "https://speedrun.com/user/",
     "nsfw": "false",
-    "errorMessage": "NOT FOUND"
+    "errorMessage": "NOT FOUND",
+    "aliases": [
+      "https://www.speedrun.com/user/"
+    ]
   },
   {
     "site": "https://splice.com/",
@@ -1215,7 +1240,10 @@
   {
     "site": "https://www.trakt.tv/users/",
     "nsfw": "false",
-    "errorMessage": "Come, my lord, you are a long way from home and winter is coming."
+    "errorMessage": "Come, my lord, you are a long way from home and winter is coming.",
+    "aliases": [
+      "https://trakt.tv/users/"
+    ]
   },
   {
     "site": "https://trashbox.ru/users/",
@@ -1270,7 +1298,10 @@
   {
     "site": "https://ultimate-guitar.com/u/",
     "nsfw": "false",
-    "errorMessage": "Oops! We couldn't find that page."
+    "errorMessage": "Oops! We couldn't find that page.",
+    "aliases": [
+      "https://www.ultimate-guitar.com/u/"
+    ]
   },
   {
     "site": "https://unsplash.com/@",
@@ -1298,29 +1329,1479 @@
     "errorMessage": "none"
   },
   {
-    "site": "https://www.instagram.com/",
+    "site": "https://247sports.com/User/",
     "nsfw": "false",
-    "errorMessage": "Sorry, this page isn't available."
+    "errorMessage": "<title>247Sports</title>"
   },
   {
-    "site": "https://www.pinterest.com/",
+    "site": "https://35photo.pro/@",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": ""
   },
   {
-    "site": "https://www.linkedin.com/in/",
+    "site": "https://3dtoday.ru/blogs/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": ""
   },
   {
-    "site": "https://www.threads.net/@",
+    "site": "https://7dach.ru/profile/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "<title>Ошибка / 7dach.ru"
+  },
+  {
+    "site": "https://support.advancedcustomfields.com/forums/users/",
+    "nsfw": "false",
+    "errorMessage": "<title>Page Not Found - ACF Support</title>"
+  },
+  {
+    "site": "https://www.adultism.com/profile/",
+    "nsfw": "true",
+    "errorMessage": "<title> Not Found"
+  },
+  {
+    "site": "https://uk.advfn.com/forum/profile/",
+    "nsfw": "false",
+    "errorMessage": "ADVFN ERROR - Page Not Found"
+  },
+  {
+    "site": "https://cursos.alura.com.br/user/",
+    "nsfw": "false",
+    "errorMessage": "\"error\":\"Not Found\""
+  },
+  {
+    "site": "https://ameblo.jp/",
+    "nsfw": "false",
+    "errorMessage": "削除された可能性がございます。"
+  },
+  {
+    "site": "https://www.americanthinker.com/author/",
+    "nsfw": "false",
+    "errorMessage": "title>404 Not Found</title>"
+  },
+  {
+    "site": "https://graphql.anilist.co",
+    "nsfw": "false",
+    "errorMessage": "Not Found"
+  },
+  {
+    "site": "https://www.anime-planet.com/api/validation/username",
+    "nsfw": "false",
+    "errorMessage": "\"status\":\"ok\""
+  },
+  {
+    "site": "https://www.aparat.com/api/fa/v1/user/user/information/username/",
+    "nsfw": "false",
+    "errorMessage": "\"status\":404"
+  },
+  {
+    "site": "https://api.tracker.gg/api/v2/apex/standard/profile/origin/",
+    "nsfw": "false",
+    "errorMessage": "CollectorResultStatus::NotFound"
+  },
+  {
+    "site": "https://community.appian.com/members/",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://gitlab.archlinux.org/api/v4/users?username=",
+    "nsfw": "false",
+    "errorMessage": "[]"
+  },
+  {
+    "site": "https://forum.arduino.cc/u/",
+    "nsfw": "false",
+    "errorMessage": "\"error_type\":\"not_found\""
+  },
+  {
+    "site": "https://projecthub.arduino.cc/",
+    "nsfw": "false",
+    "errorMessage": "\"userInfo\":null"
+  },
+  {
+    "site": "https://armorgames.com/user/",
+    "nsfw": "false",
+    "errorMessage": "404: Oh Noes!"
+  },
+  {
+    "site": "https://arsmate.com/api/creators/",
+    "nsfw": "true",
+    "errorMessage": "404,\"Server Error"
+  },
+  {
+    "site": "https://www.artbreeder.com/",
+    "nsfw": "false",
+    "errorMessage": "error: {message:\"User not found\""
+  },
+  {
+    "site": "https://www.artstation.com/api/v2/user_profiles/",
+    "nsfw": "false",
+    "errorMessage": "\"message\":\"User with username:"
+  },
+  {
+    "site": "https://asciinema.org/~",
+    "nsfw": "false",
+    "errorMessage": "<h1>404 Not Found</h1>"
+  },
+  {
+    "site": "https://atcoder.jp/users/",
+    "nsfw": "false",
+    "errorMessage": ">404 Page Not Found</h1>"
+  },
+  {
+    "site": "https://au.ru/user/",
+    "nsfw": "false",
+    "errorMessage": "Пользователь не найден"
+  },
+  {
+    "site": "https://community.avid.com/members/",
+    "nsfw": "false",
+    "errorMessage": "The user you requested cannot be found."
+  },
+  {
+    "site": "https://www.babepedia.com/user/",
+    "nsfw": "true",
+    "errorMessage": "Profile not found"
+  },
+  {
+    "site": "https://forums.babypips.com/u/",
+    "nsfw": "false",
+    "errorMessage": "The requested URL or resource could not be found"
+  },
+  {
+    "site": "https://www.bandlab.com/api/v1.3/users/",
+    "nsfw": "false",
+    "errorMessage": "Couldn’t find any matching element, it might be deleted"
+  },
+  {
+    "site": "https://www.babyblog.ru/user/",
+    "nsfw": "false",
+    "errorMessage": "БэбиБлог - беременность, календарь беременности, дневники"
+  },
+  {
+    "site": "https://api-prod.bdsmlr.com/v2/api/blog-tag-affinity",
+    "nsfw": "true",
+    "errorMessage": "\"error\":\"blog_id or blog_name required\""
+  },
+  {
+    "site": "https://www.bdsmsingles.com/members/",
+    "nsfw": "true",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://beacons.ai/",
+    "nsfw": "false",
+    "errorMessage": "The page you are looking for does not seem to exist anymore"
+  },
+  {
+    "site": "https://bentbox.co/",
+    "nsfw": "true",
+    "errorMessage": "This user is currently not available"
+  },
+  {
+    "site": "https://www.bigo.tv/user/",
+    "nsfw": "false",
+    "errorMessage": "userInfo:{}"
+  },
+  {
+    "site": "https://ask.bimpos.com/user/",
+    "nsfw": "false",
+    "errorMessage": "Page not found"
+  },
+  {
+    "site": "https://bio.site/",
+    "nsfw": "false",
+    "errorMessage": "This Bio Site doesn’t exist — Bio Site</title>"
+  },
+  {
+    "site": "https://bio.link/",
+    "nsfw": "false",
+    "errorMessage": "The page you’re looking for doesn’t exist"
+  },
+  {
+    "site": "https://bitbucket.org/!api/2.0/repositories/",
+    "nsfw": "false",
+    "errorMessage": "\"message\":\"No workspace with identifier"
+  },
+  {
+    "site": "https://api.bitchute.com/api/beta/channel",
+    "nsfw": "false",
+    "errorMessage": "\"errors\":"
+  },
+  {
+    "site": "https://www.blogi.pl/osoba,",
+    "nsfw": "false",
+    "errorMessage": "Niepoprawny adres."
+  },
+  {
+    "site": "http://blogmarks.net/user/",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://{account}.blogspot.com/?hl=en-US",
+    "nsfw": "false",
+    "errorMessage": ">Blog not found<"
   },
   {
     "site": "https://bsky.app/profile/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "<title>Bluesky</title>"
+  },
+  {
+    "site": "https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=",
+    "nsfw": "false",
+    "errorMessage": "\"message\":\"Profile not found\""
+  },
+  {
+    "site": "https://api.geekdo.com/api/accounts/validate/username?username=",
+    "nsfw": "false",
+    "errorMessage": "\"isValid\":true"
+  },
+  {
+    "site": "https://www.bookcrossing.com/mybookshelf/",
+    "nsfw": "false",
+    "errorMessage": "BookCrossing - Not Found"
+  },
+  {
+    "site": "https://booknode.com/profil/",
+    "nsfw": "false",
+    "errorMessage": "<title>Page non trouvée"
+  },
+  {
+    "site": "https://api.boosty.to/v1/blog/",
+    "nsfw": "false",
+    "errorMessage": "\"error\":\"blog_not_found\""
+  },
+  {
+    "site": "https://{account}.booth.pm/",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://brickset.com/profile/",
+    "nsfw": "false",
+    "errorMessage": "{name}</h1>"
+  },
+  {
+    "site": "https://bugcrowd.com/profile-service/v1/profiles/",
+    "nsfw": "false",
+    "errorMessage": "\"error\":\"Not Found\""
+  },
+  {
+    "site": "https://community.bunpro.jp/u/",
+    "nsfw": "false",
+    "errorMessage": "The requested URL or resource could not be found."
+  },
+  {
+    "site": "https://app.buymeacoffee.com/api/v1/check_availability",
+    "nsfw": "false",
+    "errorMessage": "\"available\":true"
+  },
+  {
+    "site": "https://cafecito.app/",
+    "nsfw": "false",
+    "errorMessage": "Es posible que el enlace que seleccionaste esté roto o que se haya eliminado la página"
+  },
+  {
+    "site": "https://calendly.com/api/booking/profiles/",
+    "nsfw": "false",
+    "errorMessage": "\"message\":\"not found\""
+  },
+  {
+    "site": "https://www.cameo.com/api/v2/users/",
+    "nsfw": "false",
+    "errorMessage": "\"message\":\"We could not find the user:"
+  },
+  {
+    "site": "https://{account}.carbonmade.com/",
+    "nsfw": "false",
+    "errorMessage": ".carbonmade.com not found"
+  },
+  {
+    "site": "https://{account}.carrd.co",
+    "nsfw": "false",
+    "errorMessage": "Sorry, the requested page could not be found."
+  },
+  {
+    "site": "https://www.castingcall.club/",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://www.cda.pl/",
+    "nsfw": "false",
+    "errorMessage": "Strona na którą chcesz wejść nie istnieje"
+  },
+  {
+    "site": "https://beta.cent.co/data/user/profile?userHandles=",
+    "nsfw": "false",
+    "errorMessage": "\"results\":[]"
+  },
+  {
+    "site": "https://forum.cfx.re/u/",
+    "nsfw": "false",
+    "errorMessage": "The requested URL or resource could not be found."
+  },
+  {
+    "site": "https://www.chamsko.pl/profil/",
+    "nsfw": "false",
+    "errorMessage": "Strona nie istnieje."
+  },
+  {
+    "site": "https://{account}.chatango.com",
+    "nsfw": "false",
+    "errorMessage": "<title>Unknown User!"
+  },
+  {
+    "site": "https://cheezburger.com/Editor/",
+    "nsfw": "false",
+    "errorMessage": "<title>404 Not Found</title>"
+  },
+  {
+    "site": "https://api.chess.com/pub/player/",
+    "nsfw": "false",
+    "errorMessage": "\"code\":0"
+  },
+  {
+    "site": "https://community.chocolatey.org/profiles/",
+    "nsfw": "false",
+    "errorMessage": "id=\"error404Message\""
+  },
+  {
+    "site": "https://choko.link/",
+    "nsfw": "false",
+    "errorMessage": "The link might be incorrect or the profile has been deleted."
+  },
+  {
+    "site": "https://chomikuj.pl/",
+    "nsfw": "false",
+    "errorMessage": "Chomik o takiej nazwie nie istnieje"
+  },
+  {
+    "site": "https://chyoa.com/user/",
+    "nsfw": "true",
+    "errorMessage": "Sorry, I got distracted..."
+  },
+  {
+    "site": "https://www.cnet.com/profiles/",
+    "nsfw": "false",
+    "errorMessage": "<title>Page Not Found - CNET"
+  },
+  {
+    "site": "https://coda.io/@",
+    "nsfw": "false",
+    "errorMessage": "<title>Coda | Page not found - Coda</title>"
+  },
+  {
+    "site": "https://codeberg.org/api/v1/users/",
+    "nsfw": "false",
+    "errorMessage": "user redirect does not exist"
+  },
+  {
+    "site": "https://codeforces.com/api/user.info?handles=",
+    "nsfw": "false",
+    "errorMessage": "\"status\":\"FAILED\""
+  },
+  {
+    "site": "https://www.codementor.io/@",
+    "nsfw": "false",
+    "errorMessage": "404/favicon.png"
+  },
+  {
+    "site": "https://codesandbox.io/api/v1/users/",
+    "nsfw": "false",
+    "errorMessage": "Could not find user with username"
+  },
+  {
+    "site": "https://www.codewars.com/api/v1/users/",
+    "nsfw": "false",
+    "errorMessage": "\"reason\":\"not found\""
+  },
+  {
+    "site": "https://www.colourlovers.com/ajax/check-username-availability",
+    "nsfw": "false",
+    "errorMessage": "\"_status\":\"available\""
+  },
+  {
+    "site": "https://json.commudle.com/api/v2/users?username=",
+    "nsfw": "false",
+    "errorMessage": "\"status\":404"
+  },
+  {
+    "site": "https://community.adobe.com/t5/forums/searchpage/tab/user?q=",
+    "nsfw": "false",
+    "errorMessage": "No search results found."
+  },
+  {
+    "site": "https://coub.com/api/v2/channels/",
+    "nsfw": "false",
+    "errorMessage": "\"error\":\"Unhandled exception\""
+  },
+  {
+    "site": "https://cowboys4angels.com/cowboy/",
+    "nsfw": "true",
+    "errorMessage": "Error Page not found"
+  },
+  {
+    "site": "https://www.cracked.com/members/",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://{account}.crevado.com/",
+    "nsfw": "false",
+    "errorMessage": "Site not found :-("
+  },
+  {
+    "site": "https://api.cropty.io/v1/auth/",
+    "nsfw": "false",
+    "errorMessage": "\"errors\":"
+  },
+  {
+    "site": "https://cults3d.com/en/users/",
+    "nsfw": "false",
+    "errorMessage": "Oh dear, this page is not working!"
+  },
+  {
+    "site": "https://cytoid.io/profile/",
+    "nsfw": "false",
+    "errorMessage": "Profile not found"
+  },
+  {
+    "site": "https://www.dailykos.com/user/",
+    "nsfw": "false",
+    "errorMessage": "Page not found! (404)"
+  },
+  {
+    "site": "https://api.dailymotion.com/user/",
+    "nsfw": "false",
+    "errorMessage": "\"code\":404"
+  },
+  {
+    "site": "https://darudar.org/users/",
+    "nsfw": "false",
+    "errorMessage": "404. Дару~дар: миру~мир!"
+  },
+  {
+    "site": "https://www.dateinasia.com/",
+    "nsfw": "false",
+    "errorMessage": "The page you are looking for does not exist"
+  },
+  {
+    "site": "https://en.datezone.com/users/",
+    "nsfw": "true",
+    "errorMessage": "<title>Page not found</title>"
+  },
+  {
+    "site": "https://dating.ru/",
+    "nsfw": "false",
+    "errorMessage": "Такой страницы не существует."
+  },
+  {
+    "site": "https://demotywatory.pl/user/",
+    "nsfw": "false",
+    "errorMessage": "Użytkownik o podanym pseudonimie nie istnieje."
+  },
+  {
+    "site": "https://www.depop.com/",
+    "nsfw": "false",
+    "errorMessage": "Sorry, that page doesn't exist"
+  },
+  {
+    "site": "https://www.designspiration.com/",
+    "nsfw": "false",
+    "errorMessage": "Content Not Found"
+  },
+  {
+    "site": "https://api.destream.net/siteapi/v2/live/details/",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://dev.to/api/users/by_username?url=",
+    "nsfw": "false",
+    "errorMessage": "\"status\":404"
+  },
+  {
+    "site": "https://www.deviantart.com/",
+    "nsfw": "false",
+    "errorMessage": "DeviantArt: 404"
+  },
+  {
+    "site": "https://devrant.com/api/get-user-id?app=3&username=",
+    "nsfw": "false",
+    "errorMessage": "\"success\":false"
+  },
+  {
+    "site": "https://www.dfg.com.br/user/",
+    "nsfw": "false",
+    "errorMessage": "content=\"https://www.dfg.com.br/Layout/HandleStatusCode/404\""
+  },
+  {
+    "site": "https://diablo2.io/member/",
+    "nsfw": "false",
+    "errorMessage": "The requested user does not exist"
+  },
+  {
+    "site": "https://www.dibiz.com/",
+    "nsfw": "false",
+    "errorMessage": "An Error Has Occurred"
+  },
+  {
+    "site": "https://forums.digitalspy.com/profile/discussions/",
+    "nsfw": "false",
+    "errorMessage": "User not found"
+  },
+  {
+    "site": "https://www.diigo.com/interact_api/load_profile_info?name=",
+    "nsfw": "false",
+    "errorMessage": "{}"
+  },
+  {
+    "site": "https://api.discogs.com/users/",
+    "nsfw": "false",
+    "errorMessage": "\"message\": \"User does not exist or may have been deleted.\""
+  },
+  {
+    "site": "https://discord.com/api/v9/invites/",
+    "nsfw": "false",
+    "errorMessage": "\"message\": \"Unknown Invite\""
+  },
+  {
+    "site": "https://discord.com/api/v9/unique-username/username-attempt-unauthed",
+    "nsfw": "false",
+    "errorMessage": "\"taken\":false"
+  },
+  {
+    "site": "https://meta.discourse.org/u/",
+    "nsfw": "false",
+    "errorMessage": "The requested URL or resource could not be found."
+  },
+  {
+    "site": "https://disqus.com/api/3.0/users/details?user=username:",
+    "nsfw": "false",
+    "errorMessage": "\"code\":2"
+  },
+  {
+    "site": "https://hub.docker.com/v2/orgs/",
+    "nsfw": "false",
+    "errorMessage": "\"orgname\":[\""
+  },
+  {
+    "site": "https://hub.docker.com/v2/users/",
+    "nsfw": "false",
+    "errorMessage": "\"message\":\"User not found\""
+  },
+  {
+    "site": "https://dojoverse.com/members/",
+    "nsfw": "false",
+    "errorMessage": "Looks like you got lost!."
+  },
+  {
+    "site": "https://donate.stream/api/v1/streamer.get?path=",
+    "nsfw": "false",
+    "errorMessage": "\"message\":\"Not found\""
+  },
+  {
+    "site": "https://donatello.to/",
+    "nsfw": "false",
+    "errorMessage": "<title>Сторінку не знайдено (404) - Donatello</title>"
+  },
+  {
+    "site": "https://{account}.donatik.ua/",
+    "nsfw": "false",
+    "errorMessage": "id=\"__next_error__\""
+  },
+  {
+    "site": "https://www.donationalerts.com/api/v1/user/",
+    "nsfw": "false",
+    "errorMessage": "\"success\":false"
+  },
+  {
+    "site": "https://give.donationpay.org/hopewell-fund/",
+    "nsfw": "false",
+    "errorMessage": "<title>404 Not Found</title>"
+  },
+  {
+    "site": "https://api.donatty.com/users/find/",
+    "nsfw": "false",
+    "errorMessage": "\"error\":\"internal error\""
+  },
+  {
+    "site": "https://dot.cards/",
+    "nsfw": "false",
+    "errorMessage": "\"status\":\"username_not_found"
+  },
+  {
+    "site": "https://dota2.ru/forum/search/?type=user&keywords=",
+    "nsfw": "false",
+    "errorMessage": "id=\"no-activity-posts\""
+  },
+  {
+    "site": "https://www.dotafire.com/ajax/searchSite?text=",
+    "nsfw": "false",
+    "errorMessage": ">No results found</span>"
+  },
+  {
+    "site": "https://dou.ua/users/",
+    "nsfw": "false",
+    "errorMessage": "class=\"page-error\""
+  },
+  {
+    "site": "https://www.drive2.ru/users/",
+    "nsfw": "false",
+    "errorMessage": "<title>404 — Страница не найдена</title>"
+  },
+  {
+    "site": "https://droners.io/accounts/",
+    "nsfw": "false",
+    "errorMessage": "(404)</title>"
+  },
+  {
+    "site": "https://www.duolingo.com/2017-06-30/users?username=",
+    "nsfw": "false",
+    "errorMessage": "\"users\" : []"
+  },
+  {
+    "site": "https://easyen.ru/index/8-0-",
+    "nsfw": "false",
+    "errorMessage": "Пользователь не найден"
+  },
+  {
+    "site": "https://www.ebay.com/usr/",
+    "nsfw": "false",
+    "errorMessage": "Sorry, this store was not found."
+  },
+  {
+    "site": "https://www.ebay.com/str/",
+    "nsfw": "false",
+    "errorMessage": "Sorry, this store was not found."
+  },
+  {
+    "site": "https://be.electrobel.org/register.ajax",
+    "nsfw": "false",
+    "errorMessage": "\"html\":\"Name is available\""
+  },
+  {
+    "site": "https://www.eporner.com/xhr/check/",
+    "nsfw": "true",
+    "errorMessage": "\"msg_body\":\"Available\""
+  },
+  {
+    "site": "https://www.etoro.com/api/logininfo/v1.1/users/",
+    "nsfw": "false",
+    "errorMessage": "\"ErrorCode\":\"NotFound\""
+  },
+  {
+    "site": "https://www.etsy.com/people/",
+    "nsfw": "false",
+    "errorMessage": "Sorry, the member you are looking for does not exist"
+  },
+  {
+    "site": "https://community.evocms.ru/users/?search=",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://expressional.social/api/v1/accounts/lookup?acct=",
+    "nsfw": "false",
+    "errorMessage": "Record not found"
+  },
+  {
+    "site": "https://www.fabswingers.com/profile/",
+    "nsfw": "false",
+    "errorMessage": "The user you tried to view doesn't seem to be on the site any more"
+  },
+  {
+    "site": "https://www.faceit.com/api/users/v1/nicknames/",
+    "nsfw": "false",
+    "errorMessage": "\"message\":\"user not found\""
+  },
+  {
+    "site": "https://faktopedia.pl/user/",
+    "nsfw": "false",
+    "errorMessage": "Nie znaleziono użytkownika o podanym loginie."
+  },
+  {
+    "site": "https://fancentro.com/api/profile.get?profileAlias=",
+    "nsfw": "true",
+    "errorMessage": "\"status\":false"
+  },
+  {
+    "site": "https://fanslist.com/search?q=",
+    "nsfw": "true",
+    "errorMessage": "No results found for query"
+  },
+  {
+    "site": "https://apiv3.fansly.com/api/v1/account?usernames=",
+    "nsfw": "true",
+    "errorMessage": "\"response\":[]"
+  },
+  {
+    "site": "https://federated.press/api/v1/accounts/lookup?acct=",
+    "nsfw": "false",
+    "errorMessage": "Record not found"
+  },
+  {
+    "site": "https://www.figma.com/api/profile/handle/",
+    "nsfw": "false",
+    "errorMessage": "\"status\":404"
+  },
+  {
+    "site": "https://filmot.com/channelsearch/",
+    "nsfw": "false",
+    "errorMessage": "No channels found"
+  },
+  {
+    "site": "https://filmot.com/unlistedSearch?channelQuery=",
+    "nsfw": "false",
+    "errorMessage": "No results"
+  },
+  {
+    "site": "https://www.filmweb.pl/api/v1/users/",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://fineartamerica.com/profiles/",
+    "nsfw": "false",
+    "errorMessage": "Browse through millions of independent artists in our extensive"
+  },
+  {
+    "site": "https://www.fiverr.com/validate_username",
+    "nsfw": "false",
+    "errorMessage": "\"status\":\"success\""
+  },
+  {
+    "site": "https://www.fl.ru/users/",
+    "nsfw": "false",
+    "errorMessage": "content=\"404 Not Found\""
+  },
+  {
+    "site": "https://www.flickr.com/photos/",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://www.flow.page/",
+    "nsfw": "false",
+    "errorMessage": "\"page\":null"
+  },
+  {
+    "site": "https://www.fodors.com/community/profile/",
+    "nsfw": "false",
+    "errorMessage": "Plan Your Trip Online</title>"
+  },
+  {
+    "site": "https://www.folkd.com/?app=core&module=system&controller=ajax&do=usernameExists&input=",
+    "nsfw": "false",
+    "errorMessage": "\"result\":\"ok\""
+  },
+  {
+    "site": "https://fosstodon.org/api/v1/accounts/lookup?acct=",
+    "nsfw": "false",
+    "errorMessage": "Record not found"
+  },
+  {
+    "site": "https://api.fotka.com/v2/user/dataStatic?login=",
+    "nsfw": "false",
+    "errorMessage": "\"status\":\"ERROR\""
+  },
+  {
+    "site": "https://archive.org/wayback/available?url=https://www.fotolog.com/",
+    "nsfw": "false",
+    "errorMessage": "\"archived_snapshots\": {}"
+  },
+  {
+    "site": "https://foursquare.com/",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://api.freecodecamp.org/users/get-public-profile?username=",
+    "nsfw": "false",
+    "errorMessage": "{}"
+  },
+  {
+    "site": "https://freelance.ru/",
+    "nsfw": "false",
+    "errorMessage": "class=\"msg_error alert alert-danger\""
+  },
+  {
+    "site": "https://freelance.ua/user/",
+    "nsfw": "false",
+    "errorMessage": "Схоже, дана сторінка не знайдена"
+  },
+  {
+    "site": "https://freelancehunt.com/en/employer/",
+    "nsfw": "false",
+    "errorMessage": "User not found."
+  },
+  {
+    "site": "https://freelancehunt.com/en/freelancer/",
+    "nsfw": "false",
+    "errorMessage": "User not found."
+  },
+  {
+    "site": "https://www.freelancer.com/api/users/0.1/users?usernames%5B%5D=",
+    "nsfw": "false",
+    "errorMessage": "\"users\":{}"
+  },
+  {
+    "site": "https://freesound.org/people/",
+    "nsfw": "false",
+    "errorMessage": "<h1>Page not found</h1>"
+  },
+  {
+    "site": "https://friendfinder.com/profile/",
+    "nsfw": "false",
+    "errorMessage": "302 Found"
+  },
+  {
+    "site": "https://www.friendfinder-x.com/profile/",
+    "nsfw": "false",
+    "errorMessage": "The document has moved"
+  },
+  {
+    "site": "https://www.furaffinity.net/user/",
+    "nsfw": "false",
+    "errorMessage": "<h2>System Error</h2>"
+  },
+  {
+    "site": "https://gab.com/api/v1/account_by_username/",
+    "nsfw": "false",
+    "errorMessage": "\"error\":\"Record not found\""
+  },
+  {
+    "site": "https://gamejolt.com/site-api/web/profile/@",
+    "nsfw": "false",
+    "errorMessage": "null,"
+  },
+  {
+    "site": "https://gamerdvr.com/gamer/",
+    "nsfw": "false",
+    "errorMessage": "<body>You are being <"
+  },
+  {
+    "site": "https://www.gamespot.com/profile/",
+    "nsfw": "false",
+    "errorMessage": "\"success\":false"
+  },
+  {
+    "site": "https://connect.garmin.com/app/profile/",
+    "nsfw": "false",
+    "errorMessage": "window.VIEWER_USERPREFERENCES = null"
+  },
+  {
+    "site": "https://gdbrowser.com/api/profile/",
+    "nsfw": "false",
+    "errorMessage": "-1"
+  },
+  {
+    "site": "https://authapi.geeksforgeeks.org/api-get/user-profile-info/?handle=",
+    "nsfw": "false",
+    "errorMessage": "\"message\":\"User not found!\""
+  },
+  {
+    "site": "https://genius.com/",
+    "nsfw": "false",
+    "errorMessage": "class=\"render_404\""
+  },
+  {
+    "site": "https://www.geocaching.com/p/?u=",
+    "nsfw": "false",
+    "errorMessage": "class=\"callout http-error\""
+  },
+  {
+    "site": "https://gettr.com/api/s/uinf/",
+    "nsfw": "false",
+    "errorMessage": "\"rc\":\"ERR\""
+  },
+  {
+    "site": "https://giphy.com/channel/",
+    "nsfw": "false",
+    "errorMessage": "404 Not Found"
+  },
+  {
+    "site": "https://gitea.com/api/v1/users/",
+    "nsfw": "false",
+    "errorMessage": "\"message\":\"user redirect does not exist"
+  },
+  {
+    "site": "https://api.github.com/users/",
+    "nsfw": "false",
+    "errorMessage": "\"status\": \"404\""
+  },
+  {
+    "site": "https://gitlab.com/api/v4/users?username=",
+    "nsfw": "false",
+    "errorMessage": "[]"
+  },
+  {
+    "site": "https://gloria.tv/",
+    "nsfw": "false",
+    "errorMessage": "Page unavailable"
+  },
+  {
+    "site": "https://gitlab.gnome.org/api/v4/users?username=",
+    "nsfw": "false",
+    "errorMessage": "[]"
+  },
+  {
+    "site": "https://extensions.gnome.org/accounts/profile/",
+    "nsfw": "false",
+    "errorMessage": "<h3>404 - Page not Found</h3>"
+  },
+  {
+    "site": "https://www.gog.com/u/",
+    "nsfw": "false",
+    "errorMessage": "href=\"http://www.gog.com/404\""
+  },
+  {
+    "site": "https://goodgame.ru/channel/",
+    "nsfw": "false",
+    "errorMessage": "Такой страницы не существует"
+  },
+  {
+    "site": "https://gpodder.net/user/",
+    "nsfw": "false",
+    "errorMessage": "404 - Not found"
+  },
+  {
+    "site": "https://grandprof.org/communaute/",
+    "nsfw": "false",
+    "errorMessage": "Mauvaise pioche"
+  },
+  {
+    "site": "https://graphics.social/api/v1/accounts/lookup?acct=",
+    "nsfw": "false",
+    "errorMessage": "Record not found"
+  },
+  {
+    "site": "https://greasyfork.org/en/users?q=",
+    "nsfw": "false",
+    "errorMessage": "<p>No users!</p>"
+  },
+  {
+    "site": "https://www.gtainside.com/profile/",
+    "nsfw": "false",
+    "errorMessage": "<title>Page not found - 404</title>"
+  },
+  {
+    "site": "https://{account}.gumroad.com/",
+    "nsfw": "false",
+    "errorMessage": "Page not found"
+  },
+  {
+    "site": "https://www.habbo.com/api/public/users?name=",
+    "nsfw": "false",
+    "errorMessage": "error\": \"not-found"
+  },
+  {
+    "site": "https://www.habbo.com.br/api/public/users?name=",
+    "nsfw": "false",
+    "errorMessage": "error\": \"not-found"
+  },
+  {
+    "site": "https://www.habbo.com.tr/api/public/users?name=",
+    "nsfw": "false",
+    "errorMessage": "error\": \"not-found"
+  },
+  {
+    "site": "https://www.habbo.de/api/public/users?name=",
+    "nsfw": "false",
+    "errorMessage": "error\": \"not-found"
+  },
+  {
+    "site": "https://www.habbo.es/api/public/users?name=",
+    "nsfw": "false",
+    "errorMessage": "not-found"
+  },
+  {
+    "site": "https://www.habbo.fi/api/public/users?name=",
+    "nsfw": "false",
+    "errorMessage": "error\": \"not-found"
+  },
+  {
+    "site": "https://www.habbo.fr/api/public/users?name=",
+    "nsfw": "false",
+    "errorMessage": "error\": \"not-found"
+  },
+  {
+    "site": "https://www.habbo.it/api/public/users?name=",
+    "nsfw": "false",
+    "errorMessage": "error\": \"not-found"
+  },
+  {
+    "site": "https://www.habbo.nl/api/public/users?name=",
+    "nsfw": "false",
+    "errorMessage": "error\": \"not-found"
+  },
+  {
+    "site": "https://qna.habr.com/user/",
+    "nsfw": "false",
+    "errorMessage": "icon_error_404"
+  },
+  {
+    "site": "https://habr.com/ru/users/",
+    "nsfw": "false",
+    "errorMessage": "tm-error-message"
+  },
+  {
+    "site": "https://habtium.es/",
+    "nsfw": "false",
+    "errorMessage": "<h1 class=\"section red\">Oops!"
+  },
+  {
+    "site": "https://hackadvisor.io/api/v2/profile/",
+    "nsfw": "false",
+    "errorMessage": "{\"detail\":\"Username not found\"}"
+  },
+  {
+    "site": "https://hacker-news.firebaseio.com/v0/user/",
+    "nsfw": "false",
+    "errorMessage": "null"
+  },
+  {
+    "site": "https://hackernoon.com/_next/data/foL6JC7ro2FEEMD-gMKgQ/u/",
+    "nsfw": "false",
+    "errorMessage": "__N_REDIRECT"
+  },
+  {
+    "site": "https://hackerone.com/graphql",
+    "nsfw": "false",
+    "errorMessage": "\"type\":\"NOT_FOUND\""
+  },
+  {
+    "site": "https://www.hackerrank.com/rest/contests/master/hackers/",
+    "nsfw": "false",
+    "errorMessage": "\"error\":\"Not Found\""
+  },
+  {
+    "site": "https://hackrocks.com/api/users/profile",
+    "nsfw": "false",
+    "errorMessage": "\"error_data\":\"USER_NOT_FOUND\""
+  },
+  {
+    "site": "https://www.hackster.io/",
+    "nsfw": "false",
+    "errorMessage": "id=\"error\""
+  },
+  {
+    "site": "https://hamaha.net/",
+    "nsfw": "false",
+    "errorMessage": "content=\"HAMAHA  Биткоин форум. Торговля на бирже - ➨ Обучение Криптовалютам, Биткоин и NYSE \""
+  },
+  {
+    "site": "https://hanime.tv/channels/",
+    "nsfw": "true",
+    "errorMessage": "DYNAMIC"
+  },
+  {
+    "site": "https://gql.hashnode.com/",
+    "nsfw": "false",
+    "errorMessage": "\"user\":null"
+  },
+  {
+    "site": "https://hcommons.social/api/v1/accounts/lookup?acct=",
+    "nsfw": "false",
+    "errorMessage": "Record not found"
+  },
+  {
+    "site": "https://heylink.me/",
+    "nsfw": "false",
+    "errorMessage": "We can't find the page that you're looking for :("
+  },
+  {
+    "site": "https://www.hihello.com/author/",
+    "nsfw": "false",
+    "errorMessage": "class=\"utility-page-wrap-404\""
+  },
+  {
+    "site": "https://www.holopin.io/api/auth/username",
+    "nsfw": "false",
+    "errorMessage": "\"available\":true"
+  },
+  {
+    "site": "https://www.homedesign3d.net/user/",
+    "nsfw": "false",
+    "errorMessage": "<title>Community</title>"
+  },
+  {
+    "site": "https://hometech.social/api/v1/accounts/lookup?acct=",
+    "nsfw": "false",
+    "errorMessage": "Record not found"
+  },
+  {
+    "site": "https://hoo.be/",
+    "nsfw": "false",
+    "errorMessage": "<title>hoo.be</title>"
+  },
+  {
+    "site": "https://hostux.social/api/v1/accounts/lookup?acct=",
+    "nsfw": "false",
+    "errorMessage": "Record not found"
+  },
+  {
+    "site": "https://cavalier.hudsonrock.com/api/json/v2/osint-tools/search-by-username?username=",
+    "nsfw": "false",
+    "errorMessage": "This username is not associated with a computer infected by an info-stealer"
+  },
+  {
+    "site": "https://huggingface.co/",
+    "nsfw": "false",
+    "errorMessage": "content=\"404 – Hugging Face\""
+  },
+  {
+    "site": "https://www.hulkshare.com/",
+    "nsfw": "false",
+    "errorMessage": "Invalid user."
+  },
+  {
+    "site": "https://icq.icqchat.co/members/",
+    "nsfw": "false",
+    "errorMessage": "<title>Oops! We ran into some problems."
+  },
+  {
+    "site": "https://ifunny.co/user/",
+    "nsfw": "false",
+    "errorMessage": "404 - page not found"
+  },
+  {
+    "site": "https://forum.igromania.ru/member.php?username=",
+    "nsfw": "false",
+    "errorMessage": "Пользователь не зарегистрирован и не имеет профиля для просмотра."
+  },
+  {
+    "site": "https://ilgmforum.com/u/",
+    "nsfw": "false",
+    "errorMessage": "errors\":[\"The requested URL"
+  },
+  {
+    "site": "https://imageshack.com/user/",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://imgsrc.ru/main/user.php?lang=ru&user=",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://api.imgur.com/account/v1/accounts/",
+    "nsfw": "false",
+    "errorMessage": "\"code\":\"404\""
+  },
+  {
+    "site": "https://immunefi.com/profile/",
+    "nsfw": "false",
+    "errorMessage": "id=\"__next_error__\""
+  },
+  {
+    "site": "https://api.inaturalist.org/v1/users/",
+    "nsfw": "false",
+    "errorMessage": "\"status\":404"
+  },
+  {
+    "site": "https://inkbunny.net/",
+    "nsfw": "true",
+    "errorMessage": "<title>Members | Inkbunny, the Furry Art Community</title>"
+  },
+  {
+    "site": "https://{account}.insanejournal.com/profile",
+    "nsfw": "false",
+    "errorMessage": "The requested URL /profile was not found on this server"
+  },
+  {
+    "site": "https://www.instagram.com/",
+    "nsfw": "false",
+    "errorMessage": "\"routePath\":null"
+  },
+  {
+    "site": "https://imginn.com/",
+    "nsfw": "false",
+    "errorMessage": "class=\"page-error notfound\""
+  },
+  {
+    "site": "https://archive.org/wayback/available?url=https://instagram.com/",
+    "nsfw": "false",
+    "errorMessage": "\"archived_snapshots\": {}}"
+  },
+  {
+    "site": "https://www.instructables.com/json-api/showAuthorExists?screenName=",
+    "nsfw": "false",
+    "errorMessage": "\"error\": \"Sorry, we couldn't find that one!\""
+  },
+  {
+    "site": "https://archive.org/advancedsearch.php?q=creator:",
+    "nsfw": "false",
+    "errorMessage": "numFound\":0"
+  },
+  {
+    "site": "https://archive.org/advancedsearch.php?q=",
+    "nsfw": "false",
+    "errorMessage": "numFound\":0"
+  },
+  {
+    "site": "https://www.interpals.net/",
+    "nsfw": "false",
+    "errorMessage": "User not found"
+  },
+  {
+    "site": "https://app.intigriti.com/api/user/public/profile/",
+    "nsfw": "false",
+    "errorMessage": "class=\"error-page-container\""
+  },
+  {
+    "site": "https://itch.io/profile/",
+    "nsfw": "false",
+    "errorMessage": "class=\"not_found_page page_widget base_widget\""
+  },
+  {
+    "site": "https://forum.japandict.com/u/",
+    "nsfw": "false",
+    "errorMessage": "The page you requested could not be found."
+  },
+  {
+    "site": "https://jbzd.com.pl/uzytkownik/",
+    "nsfw": "false",
+    "errorMessage": "Błąd 404"
+  },
+  {
+    "site": "https://www.jeja.pl/user,",
+    "nsfw": "false",
+    "errorMessage": "Niepoprawny login"
+  },
+  {
+    "site": "https://www.jeuxvideo.com/profil/",
+    "nsfw": "false",
+    "errorMessage": "rence des gamers"
+  },
+  {
+    "site": "https://joemonster.org/bojownik/",
+    "nsfw": "false",
+    "errorMessage": "Nie wiem jak ci to powiedzieć"
+  },
+  {
+    "site": "https://justfor.fans/",
+    "nsfw": "true",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://www.kashipara.com/ajax/checkNewUser.php",
+    "nsfw": "false",
+    "errorMessage": "\"message\":\"UserName avalible\""
+  },
+  {
+    "site": "https://keybase.io/_/api/1.0/user/lookup.json?usernames=",
+    "nsfw": "false",
+    "errorMessage": "\"them\":[null]"
+  },
+  {
+    "site": "https://kick.com/api/v2/channels/",
+    "nsfw": "false",
+    "errorMessage": "<title>Not Found</title>"
+  },
+  {
+    "site": "https://www.kickstarter.com/profile/",
+    "nsfw": "false",
+    "errorMessage": "Oops, Something went missing"
+  },
+  {
+    "site": "https://knowyourmeme.com/users/",
+    "nsfw": "false",
+    "errorMessage": "404, File Not Found!"
+  },
+  {
+    "site": "https://ko-fi.com/",
+    "nsfw": "false",
+    "errorMessage": "<title>Object moved</title>"
+  },
+  {
+    "site": "https://api.komi.io/api/talent/usernames/",
+    "nsfw": "false",
+    "errorMessage": "The talent profile was not found"
+  },
+  {
+    "site": "https://www.kwai.com/@",
+    "nsfw": "false",
+    "errorMessage": "<title>Kwai</title>"
+  },
+  {
+    "site": "https://kwejk.pl/uzytkownik/",
+    "nsfw": "false",
+    "errorMessage": "404 - strona nie została znaleziona - KWEJK.pl"
+  },
+  {
+    "site": "https://kwork.ru/user_kworks/",
+    "nsfw": "false",
+    "errorMessage": "\"success\":false"
+  },
+  {
+    "site": "https://www.last.fm/user/",
+    "nsfw": "false",
+    "errorMessage": "<h1>404 - Page Not Found</h1>"
+  },
+  {
+    "site": "https://leakix.net/u/",
+    "nsfw": "false",
+    "errorMessage": "<title>LeakIX - Server error</title>"
+  },
+  {
+    "site": "https://lcwo.net/api/user_exists.php",
+    "nsfw": "false",
+    "errorMessage": "\"user_exists\": 0"
+  },
+  {
+    "site": "https://leetcode.com/graphql/",
+    "nsfw": "false",
+    "errorMessage": "\"matchedUser\":null"
+  },
+  {
+    "site": "https://www.lemon8-app.com/",
+    "nsfw": "false",
+    "errorMessage": "class=\"not_found_text\""
+  },
+  {
+    "site": "https://otx.alienvault.com/otxapi/auth/validate?username=",
+    "nsfw": "false",
+    "errorMessage": "{}"
+  },
+  {
+    "site": "https://liberapay.com/",
+    "nsfw": "false",
+    "errorMessage": "Response code: 404"
+  },
+  {
+    "site": "https://www.librarything.com/profile/",
+    "nsfw": "false",
+    "errorMessage": "Error: This user doesn't exist"
+  },
+  {
+    "site": "https://libretooth.gr/api/v1/accounts/lookup?acct=",
+    "nsfw": "false",
+    "errorMessage": "Record not found"
+  },
+  {
+    "site": "https://lichess.org/api/player/autocomplete?term=",
+    "nsfw": "false",
+    "errorMessage": "false"
+  },
+  {
+    "site": "https://line.me/R/ti/p/@",
+    "nsfw": "false",
+    "errorMessage": "404 Not Found"
+  },
+  {
+    "site": "https://www.linux.org.ru/people/",
+    "nsfw": "false",
+    "errorMessage": "Пользователя не существует"
+  },
+  {
+    "site": "https://www.livejasmin.com/en/flash/get-performer-details/",
+    "nsfw": "true",
+    "errorMessage": "\"success\":false"
+  },
+  {
+    "site": "https://{account}.livejournal.com",
+    "nsfw": "false",
+    "errorMessage": "<title>Unknown Journal"
+  },
+  {
+    "site": "https://www.livemaster.ru/",
+    "nsfw": "false",
+    "errorMessage": "<title>Вы попали на несуществующую страницу"
+  },
+  {
+    "site": "https://lolprofile.net/search/world/",
+    "nsfw": "false",
+    "errorMessage": "We could not find any results, please try again later or check your input."
+  },
+  {
+    "site": "https://lor.sh/api/v1/accounts/lookup?acct=",
+    "nsfw": "false",
+    "errorMessage": "Record not found"
+  },
+  {
+    "site": "https://bazar.lowcygier.pl/user/",
+    "nsfw": "false",
+    "errorMessage": "Błąd 404 - Podana strona nie istnieje"
+  },
+  {
+    "site": "https://www.magix.info/us/users/profile/",
+    "nsfw": "false",
+    "errorMessage": "Page not found"
+  },
+  {
+    "site": "https://www.magnific.com/app/api/community/creator-info-by-name?creator_name=",
+    "nsfw": "false",
+    "errorMessage": "\"message\":\"Creator not found\""
+  },
+  {
+    "site": "https://malpedia.caad.fkie.fraunhofer.de/actor/",
+    "nsfw": "false",
+    "errorMessage": "Page not Found."
+  },
+  {
+    "site": "https://www.mapmytracks.com/",
+    "nsfw": "false",
+    "errorMessage": "Sorry, there is nothing to see here!"
+  },
+  {
+    "site": "https://mapstodon.space/api/v1/accounts/lookup?acct=",
+    "nsfw": "false",
+    "errorMessage": "Record not found"
+  },
+  {
+    "site": "https://www.maroc.nl/forums/members/",
+    "nsfw": "false",
+    "errorMessage": "Deze gebruiker is niet geregistreerd"
+  },
+  {
+    "site": "https://marshmallow-qa.com/",
+    "nsfw": "false",
+    "errorMessage": "For compensation, here are cats for you."
+  },
+  {
+    "site": "https://martech.org/author/",
+    "nsfw": "false",
+    "errorMessage": "Page not found"
+  },
+  {
+    "site": "https://www.massageanywhere.com/profile/",
+    "nsfw": "false",
+    "errorMessage": "<title>MassageAnywhere.com: Search Results</title>"
+  },
+  {
+    "site": "https://masto.ai/api/v1/accounts/lookup?acct=",
+    "nsfw": "false",
+    "errorMessage": "\"error\":\"Record not found\""
+  },
+  {
+    "site": "https://masto.nyc/api/v1/accounts/lookup?acct=",
+    "nsfw": "false",
+    "errorMessage": "Record not found"
+  },
+  {
+    "site": "https://mastodon.social/api/v2/search?q=",
+    "nsfw": "false",
+    "errorMessage": "\"accounts\":[]"
+  },
+  {
+    "site": "https://101010.pl/@",
+    "nsfw": "false",
+    "errorMessage": "The page you are looking for isn&#39;t here."
+  },
+  {
+    "site": "https://c.im/@",
+    "nsfw": "false",
+    "errorMessage": "<title>The page you are looking for isn&#39;t here"
+  },
+  {
+    "site": "https://defcon.social/@",
+    "nsfw": "false",
+    "errorMessage": "The page you are looking for isn&#39;t here."
   },
   {
     "site": "https://mastodon.social/@",
@@ -1328,2173 +2809,1518 @@
     "errorMessage": "The page you are looking for isn't here."
   },
   {
-    "site": "https://fosstodon.org/@",
+    "site": "https://meow.social/@",
+    "nsfw": "false",
+    "errorMessage": "The page you are looking for isn&#39;t here."
+  },
+  {
+    "site": "https://mstdn.io/@",
+    "nsfw": "false",
+    "errorMessage": "The page you are looking for isn&#39;t here."
+  },
+  {
+    "site": "https://rigcz.club/@",
     "nsfw": "false",
     "errorMessage": "The page you are looking for isn't here."
-  },
-  {
-    "site": "https://mstdn.social/@",
-    "nsfw": "false",
-    "errorMessage": "The page you are looking for isn't here."
-  },
-  {
-    "site": "https://infosec.exchange/@",
-    "nsfw": "false",
-    "errorMessage": "The page you are looking for isn't here."
-  },
-  {
-    "site": "https://gab.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.minds.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://ask.fm/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://vimeo.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://kick.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://steamcommunity.com/id/",
-    "nsfw": "false",
-    "errorMessage": "The specified profile could not be found."
-  },
-  {
-    "site": "https://bitbucket.org/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://codeberg.org/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://sr.ht/~",
-    "nsfw": "false",
-    "errorMessage": "404"
-  },
-  {
-    "site": "https://hub.docker.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.npmjs.com/~",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://crates.io/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://packagist.org/users/",
-    "nsfw": "false",
-    "errorMessage": "404"
-  },
-  {
-    "site": "https://huggingface.co/",
-    "nsfw": "false",
-    "errorMessage": "Sorry, we can't find the page you are looking for."
-  },
-  {
-    "site": "https://glitch.com/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://exercism.org/profiles/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://codeforces.com/profile/",
-    "nsfw": "false",
-    "errorMessage": "not found"
-  },
-  {
-    "site": "https://atcoder.jp/users/",
-    "nsfw": "false",
-    "errorMessage": "404 Page Not Found"
-  },
-  {
-    "site": "https://hashnode.com/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://substack.com/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://ko-fi.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.paypal.com/paypalme/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://cash.app/$",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://bio.link/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://en.wikipedia.org/wiki/User:",
-    "nsfw": "false",
-    "errorMessage": "Wikipedia does not have a user page with this exact name"
-  },
-  {
-    "site": "https://www.wattpad.com/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.deviantart.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.last.fm/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.mixcloud.com/",
-    "nsfw": "false",
-    "errorMessage": "Page Not Found"
-  },
-  {
-    "site": "https://audiomack.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://itch.io/profile/",
-    "nsfw": "false",
-    "errorMessage": "404"
-  },
-  {
-    "site": "https://gamejolt.com/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.furaffinity.net/user/",
-    "nsfw": "false",
-    "errorMessage": "This user cannot be found."
-  },
-  {
-    "site": "https://www.xbox.com/en-US/play/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.kaggle.com/",
-    "nsfw": "false",
-    "errorMessage": "We can't find that page."
-  },
-  {
-    "site": "https://onlyfans.com/",
-    "nsfw": "true",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://fansly.com/",
-    "nsfw": "true",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://fapello.com/",
-    "nsfw": "true",
-    "errorMessage": "Page Not Found"
-  },
-  {
-    "site": "https://www.xvideos.com/profiles/",
-    "nsfw": "true",
-    "errorMessage": "Page not found"
-  },
-  {
-    "site": "https://xhamster.com/users/",
-    "nsfw": "true",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://spankbang.com/profile/",
-    "nsfw": "true",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://stripchat.com/",
-    "nsfw": "true",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.cam4.com/",
-    "nsfw": "true",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://gitlab.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://gitea.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.nuget.org/profiles/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://metacpan.org/author/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.freecodecamp.org/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.codeproject.com/Members/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.topcoder.com/members/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.spoj.com/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.wakatime.com/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://observablehq.com/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://hackmd.io/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.hackster.io/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.thingiverse.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.printables.com/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://wellfound.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.indiehackers.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.khanacademy.org/profile/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://commons.wikimedia.org/wiki/User:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.wikidata.org/wiki/User:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.wikihow.com/User:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://mas.to/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://mastodon.online/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://mastodon.world/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://hachyderm.io/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://techhub.social/@",
-    "nsfw": "false",
-    "errorMessage": "none"
   },
   {
     "site": "https://social.tchncs.de/@",
     "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://sfba.social/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://masto.ai/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://pixelfed.social/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://misskey.io/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://lemmy.world/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://lemmy.ml/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://odysee.com/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.bitchute.com/channel/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.mewe.com/i/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://vero.co/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://ok.ru/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://500px.com/p/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.pexels.com/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.librarything.com/profile/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.storygraph.com/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://boardgamegeek.com/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.backloggd.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.steamgifts.com/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.gog.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.faceit.com/en/players/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://osu.ppy.sh/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://namemc.com/profile/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.curseforge.com/members/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://modrinth.com/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.planetminecraft.com/member/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://kitsu.app/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.themoviedb.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://comicvine.gamespot.com/profile/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.metacritic.com/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://musicbrainz.org/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.songkick.com/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.setlist.fm/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://untappd.com/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.alltrails.com/members/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.myfitnesspal.com/profile/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.geocaching.com/p/?u=",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.tripadvisor.com/members/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.couchsurfing.com/people/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.ebay.com/usr/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://poshmark.com/closet/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.depop.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.venmo.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://liberapay.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://opencollective.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://beacons.ai/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://solo.to/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://lnk.bio/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://campsite.bio/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://flavors.me/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://opensea.io/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://coinmarketcap.com/community/profile/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://stocktwits.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://codesandbox.io/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://stackblitz.com/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://anaconda.org/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.openhub.net/accounts/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.root-me.org/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://bugcrowd.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://devpost.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://stackshare.io/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.f6s.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://hackernoon.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://app.daily.dev/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://open.kattis.com/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://invent.kde.org/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://salsa.debian.org/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://framagit.org/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discourse.nixos.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discourse.ubuntu.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://forum.manjaro.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discourse.mozilla.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discuss.python.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://users.rust-lang.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discourse.julialang.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://forum.freecodecamp.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://community.openai.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discuss.pytorch.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discuss.huggingface.co/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://forums.docker.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://community.home-assistant.io/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://forum.obsidian.md/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://community.letsencrypt.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://meta.discourse.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://forum.arduino.cc/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discuss.kotlinlang.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://forum.gitlab.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://forum.effectivealtruism.org/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.alignmentforum.org/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.pillowfort.social/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.xing.com/profile/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://bookwyrm.social/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://mastodon.art/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://mastodon.green/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://mstdn.jp/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://pawoo.net/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://mastodon.cloud/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://universeodon.com/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://mastodon.gamedev.place/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://ioc.exchange/@",
-    "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "The page you are looking for isn&#39;t here"
   },
   {
     "site": "https://toot.community/@",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "The page you are looking for isn&#39;t here."
   },
   {
-    "site": "https://mstdn.party/@",
+    "site": "https://mastodon.online/@",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "<title>The page you are looking for isn&#39;t here."
   },
   {
-    "site": "https://octodon.social/@",
+    "site": "https://mastodonbooks.net/api/v1/accounts/lookup?acct=",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "Record not found"
   },
   {
-    "site": "https://scholar.social/@",
+    "site": "https://max.ru/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "linkInfo:{}"
   },
   {
-    "site": "https://historians.social/@",
+    "site": "https://playerdb.co/api/player/minecraft/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "minecraft.api_failure"
   },
   {
-    "site": "https://fediscience.org/@",
+    "site": "https://www.meetme.com/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "<title>MeetMe - Chat and Meet New People</title"
   },
   {
-    "site": "https://noc.social/@",
+    "site": "https://meta.wikimedia.org/wiki/Special:CentralAuth?target=",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "There is no global account for"
   },
   {
-    "site": "https://tech.lgbt/@",
+    "site": "https://www.metacritic.com/user/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "re looking for. Sorry about that.</p>"
   },
   {
-    "site": "https://101010.pl/@",
+    "site": "https://learn.microsoft.com/api/profiles/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": ""
   },
   {
-    "site": "https://mamot.fr/@",
+    "site": "https://www.minds.com/api/v3/register/validate?username=",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "\"valid\":true"
   },
   {
-    "site": "https://piaille.fr/@",
+    "site": "https://minecraftlist.com/api/legacy/players/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "\"found\":false"
   },
   {
-    "site": "https://troet.cafe/@",
+    "site": "https://www.mintme.com/token/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "Page not found"
   },
   {
-    "site": "https://sigmoid.social/@",
+    "site": "https://mistrzowie.org/user/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "Nie znaleziono użytkownika o podanym loginie."
   },
   {
-    "site": "https://lemm.ee/u/",
+    "site": "https://mix.com/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "The best content from the open web, personalized."
   },
   {
-    "site": "https://sh.itjust.works/u/",
+    "site": "https://api.mixcloud.com/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "\"error\":"
   },
   {
-    "site": "https://beehaw.org/u/",
+    "site": "https://mixi.jp/view_community.pl?id=",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "データがありません"
   },
   {
-    "site": "https://programming.dev/u/",
+    "site": "https://api.mixlr.com/users/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "\"error\":\"Resource not found\""
   },
   {
-    "site": "https://lemmy.ca/u/",
+    "site": "https://www.mobilegta.net/en/user/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "<h1>404 Not Found"
   },
   {
-    "site": "https://feddit.de/u/",
+    "site": "https://www.moddb.com/html/scripts/autocomplete.php?a=username&q=",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "\"available\":true"
   },
   {
-    "site": "https://sopuli.xyz/u/",
+    "site": "https://modx.evo.im/profile/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "class=\"content-error\""
   },
   {
-    "site": "https://slrpnk.net/u/",
+    "site": "https://api.monkeytype.com/users/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "\"message\":\"User not found\""
   },
   {
-    "site": "https://lemmygrad.ml/u/",
+    "site": "https://moto-trip.com/profil/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "<h1>Page introuvable</h1>"
   },
   {
-    "site": "https://hexbear.net/u/",
+    "site": "https://mklr.pl/user/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "Nie znaleziono użytkownika o podanym loginie."
   },
   {
-    "site": "https://www.cgsociety.org/",
+    "site": "https://api2.moxfield.com/v1/users/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "\"status\":404"
   },
   {
-    "site": "https://cults3d.com/en/users/",
+    "site": "https://{account}.mssg.me/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "id=\"page_404\""
   },
   {
-    "site": "https://thangs.com/designer/",
+    "site": "https://muckrack.com/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "Oh no! Page not found."
   },
   {
-    "site": "https://grabcad.com/",
+    "site": "https://musician.social/api/v1/accounts/lookup?acct=",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "Record not found"
   },
   {
-    "site": "https://weheartit.com/",
+    "site": "https://www.musictraveler.com/en/users/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "<title>Page Not found</title>"
   },
   {
-    "site": "https://creativemarket.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://society6.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.teepublic.com/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.threadless.com/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://fineartamerica.com/profiles/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.saatchiart.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.lomography.com/homes/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://speakerdeck.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.figma.com/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.dndbeyond.com/members/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.worldanvil.com/author/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.bandlab.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://hearthis.at/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://ra.co/dj/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://freesound.org/people/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://trovo.live/s/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://dlive.tv/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://picarto.tv/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.theta.tv/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://write.as/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://steemit.com/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://peakd.com/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://hive.blog/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://paragraph.xyz/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://pikabu.ru/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://habr.com/en/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.livelib.ru/reader/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.fl.ru/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.drive2.ru/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.datacamp.com/portfolio/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.memrise.com/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.credly.com/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://payhip.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.guru.com/freelancers/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.peopleperhour.com/freelancer/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.codementor.io/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://contra.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.polywork.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://read.cv/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://peerlist.io/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.exophase.com/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://gamefaqs.gamespot.com/community/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.giantbomb.com/profile/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.moddb.com/members/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.indiedb.com/members/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.pathofexile.com/account/view-profile/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://hoo.be/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://tap.bio/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://withkoji.com/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://link.space/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://bento.me/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://linkpop.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://stan.store/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://taplink.cc/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://msha.ke/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://direct.me/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://lit.link/en/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://potofu.me/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.ifunny.co/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://knowyourmeme.com/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://myfigurecollection.net/profile/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.anime-planet.com/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://shikimori.one/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.serializd.com/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://mubi.com/en/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.listal.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.albumoftheyear.org/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.sputnikmusic.com/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.mydealz.de/profile/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.dealabs.com/profile/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.hotukdeals.com/profile/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.senscritique.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://wykop.pl/ludzie/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://chomikuj.pl/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.sporcle.com/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.qrz.com/db/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://hamqth.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.inaturalist.org/people/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.mapillary.com/app/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discourse.pi-hole.net/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://community.grafana.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discourse.gnome.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://forum.openwrt.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discourse.haskell.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://elixirforum.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://forum.vuejs.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discuss.emberjs.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discourse.brew.sh/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://forum.level1techs.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://forum.garudalinux.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discourse.flathub.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discuss.linuxcontainers.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discuss.ocaml.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://ziggit.dev/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discourse.llvm.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discourse.cmake.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://forum.qt.io/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discourse.threejs.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discourse.processing.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://forum.godotengine.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://community.fly.io/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://community.render.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://community.vercel.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://forum.bubble.io/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://community.n8n.io/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://forum.cursor.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discuss.hashicorp.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discuss.kubernetes.io/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://forum.syncthing.net/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://forum.duplicati.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://community.bitwarden.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://community.brave.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://forum.f-droid.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discuss.grapheneos.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://help.nextcloud.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://community.openhab.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://devtalk.blender.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://discuss.pixls.us/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://krita-artists.org/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://curiouscat.live/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://gettr.com/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://warpcast.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://post.news/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://counter.social/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.cara.app/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://glass.photo/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://ello.co/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://steepster.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.inkitt.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.reedsy.com/discovery/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://allpoetry.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://hellopoetry.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://tapas.io/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://nomadlist.com/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://hosted.weblate.org/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://en.wiktionary.org/wiki/User:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://meta.wikimedia.org/wiki/User:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.mediawiki.org/wiki/User:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://en.wikibooks.org/wiki/User:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://en.wikiquote.org/wiki/User:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://en.wikisource.org/wiki/User:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://en.wikiversity.org/wiki/User:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://en.wikinews.org/wiki/User:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://en.wikivoyage.org/wiki/User:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://de.wikipedia.org/wiki/Benutzer:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://fr.wikipedia.org/wiki/Utilisateur:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://es.wikipedia.org/wiki/Usuario:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://it.wikipedia.org/wiki/Utente:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://nl.wikipedia.org/wiki/Gebruiker:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://pl.wikipedia.org/wiki/Wikipedysta:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://rationalwiki.org/wiki/User:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://wiki.archlinux.org/title/User:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://wiki.openstreetmap.org/wiki/User:",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://hex.pm/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://marketplace.visualstudio.com/publishers/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://quay.io/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://hackage.haskell.org/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://wandb.ai/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://paperswithcode.com/u/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://replicate.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://civitai.com/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.shadertoy.com/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://opengameart.org/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://ldjam.com/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://makerworld.com/en/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://projecthub.arduino.cc/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://oshwlab.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.tindie.com/stores/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.atlasobscura.com/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.ravelry.com/people/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.vivino.com/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://reverb.com/shop/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://flat.io/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.lookbook.nu/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://note.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://zenn.dev/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://qiita.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://profile.ameba.jp/ameba/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.wantedly.com/id/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://skeb.jp/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://profile.hatena.ne.jp/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://b.hatena.ne.jp/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://sizu.me/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://connpass.com/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://velog.io/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://brunch.co.kr/@",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.zhihu.com/people/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.douban.com/people/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.cnblogs.com/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://blog.csdn.net/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.v2ex.com/member/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.tabnews.com.br/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.99freelas.com.br/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.taringa.net/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.mediavida.com/id/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.meneame.net/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.malt.fr/profile/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://dzen.ru/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://kwork.ru/user/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://www.weblancer.net/users/",
-    "nsfw": "false",
-    "errorMessage": "none"
-  },
-  {
-    "site": "https://tenchat.ru/",
-    "nsfw": "false",
-    "errorMessage": "none"
+    "site": "https://www.muyzorras.com/usuarios/",
+    "nsfw": "true",
+    "errorMessage": "<title>Error 404"
   },
   {
-    "site": "https://my.mail.ru/mail/",
+    "site": "https://www.myinstants.com/en/profile/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "Page not found"
   },
   {
-    "site": "https://author.today/u/",
+    "site": "https://www.mybuilder.com/profile/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "Sorry, we can't find that page."
   },
   {
-    "site": "https://pr0gramm.com/user/",
+    "site": "https://blog.myfitnesspal.com/author/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "<title>Page not found | MyFitnessPal Blog</title>"
   },
   {
-    "site": "https://www.playground.ru/user/",
+    "site": "https://community.myfitnesspal.com/en/profile/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "User Not Found"
   },
   {
-    "site": "https://allegro.pl/uzytkownik/",
+    "site": "https://www.mylot.com/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": " / Whoops!"
   },
   {
-    "site": "https://www.filmweb.pl/user/",
+    "site": "https://mym.fans/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "class=\"page page-404\""
   },
   {
-    "site": "https://www.pepper.pl/profile/",
+    "site": "https://mynickname.com/en/search?q=",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "<h2>Nickname not found. Try searching for similar nicknames.</h2>"
   },
   {
-    "site": "https://rajce.idnes.cz/",
+    "site": "https://mywishboard.com/@",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "User not found</span>"
   },
   {
-    "site": "https://eksisozluk.com/biri/",
+    "site": "https://naijaplanet.com/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "- NaijaPlanet!"
   },
   {
     "site": "https://www.nairaland.com/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "404: Page Not Found"
   },
   {
-    "site": "https://mostaql.com/u/",
+    "site": "https://naturalnews.com/author/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "The page you are looking for cannot be found or is no longer available."
   },
   {
-    "site": "https://khamsat.com/user/",
+    "site": "https://neocities.org/site/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "- Not Found</title>"
   },
   {
-    "site": "https://voz.vn/u/",
+    "site": "https://{account}.newgrounds.com/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "Whoops, that's a swing and a miss!"
   },
   {
-    "site": "https://www.kompasiana.com/",
+    "site": "https://www.newmeet.com/en/profile/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "Chat with , , ,  - "
   },
   {
-    "site": "https://www.dicoding.com/users/",
+    "site": "https://api.niftygateway.com/user/profile-and-offchain-nifties-by-url/?profile_url=",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "&quot;didSucceed&quot;: false"
   },
   {
-    "site": "https://trakteer.id/",
+    "site": "https://api.nightbot.tv/1/channels/t/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "\"status\":404"
   },
   {
-    "site": "https://saweria.co/",
+    "site": "https://www.nihbuatjajan.com/manifest/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "\"error\":\"Creator not found\""
   },
   {
-    "site": "https://karyakarsa.com/",
+    "site": "https://nitecrew.rip/api/v1/accounts/lookup?acct=",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "Record not found"
   },
   {
-    "site": "https://www.subscribestar.com/",
+    "site": "https://{account}.www.nn.ru",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "<title>Ошибка 404 -"
   },
   {
-    "site": "https://boosty.to/",
+    "site": "https://note.com/api/v2/creators/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "\"data\":\"リソースが見つかりません\""
   },
   {
-    "site": "https://www.tipeee.com/",
+    "site": "https://www.npmjs.com/~",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "<h1>not found</h1>"
   },
   {
-    "site": "https://throne.com/",
+    "site": "https://oglaszamy24h.pl/profil,",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "Nieprawidłowy link, w bazie danych nie istnieje użytkownik o podanym loginie"
   },
   {
-    "site": "https://revolut.me/",
+    "site": "https://ok.ru/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "class=\"p404_t"
   },
   {
-    "site": "https://monzo.me/",
+    "site": "https://m.okidoki.ee/ru/users/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "Страница не найдена"
   },
   {
-    "site": "https://www.guilded.gg/u/",
+    "site": "https://api.omg.lol/address/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "\"success\": false"
+  },
+  {
+    "site": "https://eune.op.gg/summoners/eune/",
+    "nsfw": "false",
+    "errorMessage": "Guide - OP.GG"
+  },
+  {
+    "site": "https://opencollective.com/",
+    "nsfw": "false",
+    "errorMessage": "Not Found"
+  },
+  {
+    "site": "https://wiki.openstreetmap.org/w/api.php?action=query&format=json&list=users&ususers=",
+    "nsfw": "false",
+    "errorMessage": "\"missing\":\"\""
+  },
+  {
+    "site": "https://oper.ru/visitors/info.php?t=",
+    "nsfw": "false",
+    "errorMessage": "Нет такого пользователя"
+  },
+  {
+    "site": "https://origins.habbo.com/api/public/users?name=",
+    "nsfw": "false",
+    "errorMessage": "not-found"
+  },
+  {
+    "site": "https://origins.habbo.com.br/api/public/users?name=",
+    "nsfw": "false",
+    "errorMessage": "not-found"
+  },
+  {
+    "site": "https://origins.habbo.es/api/public/users?name=",
+    "nsfw": "false",
+    "errorMessage": "not-found"
+  },
+  {
+    "site": "https://osu.ppy.sh/users/",
+    "nsfw": "false",
+    "errorMessage": "User not found! ;_;"
+  },
+  {
+    "site": "https://www.palnet.io/@",
+    "nsfw": "false",
+    "errorMessage": "Unknown user account!"
+  },
+  {
+    "site": "https://paragraph.com/api/blogs/@",
+    "nsfw": "false",
+    "errorMessage": "\"Missing blog\""
+  },
+  {
+    "site": "https://parler.com/user/",
+    "nsfw": "false",
+    "errorMessage": "join Parler today"
+  },
+  {
+    "site": "http://archive.org/wayback/available?url=https://parler.com/profile/",
+    "nsfw": "false",
+    "errorMessage": "\"archived_snapshots\": {}"
+  },
+  {
+    "site": "https://patch.com/users/",
+    "nsfw": "false",
+    "errorMessage": "<title>Page not found</title>"
+  },
+  {
+    "site": "https://www.patientslikeme.com/members/",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://patriots.win/api/v2/user/about.json?user=",
+    "nsfw": "false",
+    "errorMessage": "\"error\":\"invalid user\""
+  },
+  {
+    "site": "https://patronite.pl/",
+    "nsfw": "false",
+    "errorMessage": "Nie znaleźliśmy strony której szukasz."
+  },
+  {
+    "site": "https://www.paypal.com/biz/profile-data/",
+    "nsfw": "false",
+    "errorMessage": "\"error\":\"RESOURCE_NOT_FOUND\""
+  },
+  {
+    "site": "https://www.paypal.com/paypalme/",
+    "nsfw": "false",
+    "errorMessage": "\",\"griffinMetadata\":{\""
   },
   {
     "site": "https://pcpartpicker.com/user/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "The page you requested could not be found."
   },
   {
-    "site": "https://www.bewelcome.org/members/",
+    "site": "https://peerlist.io/api/v1/users/profile/tldr?handle=",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "\"message\":\"User Not found\""
   },
   {
-    "site": "https://www.warmshowers.org/user/",
+    "site": "https://peing.net/en/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "user_is_not_found"
   },
   {
-    "site": "https://www.trustroots.org/profile/",
+    "site": "https://peoople.app/en/creator/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "id=\"__next_error__\""
   },
   {
-    "site": "https://www.frontendmentor.io/profile/",
+    "site": "https://peoople.app/en/influencer/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "id=\"__next_error__\""
   },
   {
-    "site": "https://cryptohack.org/user/",
+    "site": "https://peoople.app/en/star/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "id=\"__next_error__\""
   },
   {
-    "site": "https://huntr.com/users/",
+    "site": "https://peoople.app/en/unicorn/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "id=\"__next_error__\""
   },
   {
-    "site": "https://www.yeswehack.com/hunters/",
+    "site": "https://www.periscope.tv/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "Sorry, this page doesn’t exist"
   },
   {
-    "site": "https://www.openbugbounty.org/researchers/",
+    "site": "https://retro.pewex.pl/user/",
     "nsfw": "false",
-    "errorMessage": "none"
+    "errorMessage": "Nie znaleziono użytkownika o podanym loginie."
+  },
+  {
+    "site": "https://api.picsart.com/users/show/",
+    "nsfw": "false",
+    "errorMessage": "\"status\":\"error\""
+  },
+  {
+    "site": "https://piekielni.pl/user/",
+    "nsfw": "false",
+    "errorMessage": "Nie znaleziono użytkownika o podanym loginie."
+  },
+  {
+    "site": "https://pikabu.ru/ajax.php",
+    "nsfw": "false",
+    "errorMessage": "\"result\":true"
+  },
+  {
+    "site": "https://www.pillowfort.social/",
+    "nsfw": "false",
+    "errorMessage": "<title>(404)</title>"
+  },
+  {
+    "site": "https://www.pinkbike.com/u/",
+    "nsfw": "false",
+    "errorMessage": "I couldn't find the page you were looking for"
+  },
+  {
+    "site": "https://www.pinterest.com/",
+    "nsfw": "false",
+    "errorMessage": "id=\"home-main-title"
+  },
+  {
+    "site": "https://pixelfed.social/",
+    "nsfw": "false",
+    "errorMessage": "<title>pixelfed</title>"
+  },
+  {
+    "site": "https://planoly.store/",
+    "nsfw": "false",
+    "errorMessage": "\"statusCode\":404"
+  },
+  {
+    "site": "https://psnprofiles.com/xhr/search/users?q=",
+    "nsfw": "false",
+    "errorMessage": "We couldn't find anything "
+  },
+  {
+    "site": "https://plink.gg/user/",
+    "nsfw": "false",
+    "errorMessage": "<title>PLINK - 404 Page not found</title>"
+  },
+  {
+    "site": "https://www.plurk.com/",
+    "nsfw": "false",
+    "errorMessage": "Register your plurk account"
+  },
+  {
+    "site": "https://poe.com/profile/",
+    "nsfw": "false",
+    "errorMessage": "\"user\":null"
+  },
+  {
+    "site": "https://pokec.azet.sk/",
+    "nsfw": "false",
+    "errorMessage": "profile--unknown_title\">Neexistujúci používateľ"
+  },
+  {
+    "site": "https://polczat.pl/forum/profile/",
+    "nsfw": "false",
+    "errorMessage": "Wybrany użytkownik nie istnieje."
+  },
+  {
+    "site": "https://pollev.com/proxy/api/users/",
+    "nsfw": "false",
+    "errorMessage": "ResourceNotFound"
+  },
+  {
+    "site": "https://poplme.co/",
+    "nsfw": "false",
+    "errorMessage": "Profile not found"
+  },
+  {
+    "site": "https://www.pornhub.com/model/",
+    "nsfw": "true",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://www.pornhub.com/pornstar/",
+    "nsfw": "true",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://poshmark.com/closet/",
+    "nsfw": "false",
+    "errorMessage": "Page not found - Poshmark"
+  },
+  {
+    "site": "https://www.postcrossing.com/user/",
+    "nsfw": "false",
+    "errorMessage": "- Postcrossing"
+  },
+  {
+    "site": "https://poweredbygay.social/api/v1/accounts/lookup?acct=",
+    "nsfw": "false",
+    "errorMessage": "Record not found"
+  },
+  {
+    "site": "https://pr0gramm.com/api/profile/info?name=",
+    "nsfw": "false",
+    "errorMessage": "\"code\":404"
+  },
+  {
+    "site": "https://pravda.me/@",
+    "nsfw": "false",
+    "errorMessage": "<title>The page you are looking for isn&#39;t here."
+  },
+  {
+    "site": "https://discuss.privacyguides.net/u/",
+    "nsfw": "false",
+    "errorMessage": "The requested URL or resource could not be found."
+  },
+  {
+    "site": "https://promodj.com/ajax/register.html?lang=en",
+    "nsfw": "false",
+    "errorMessage": "The address is free, it's great;)"
+  },
+  {
+    "site": "https://pronouns.page/api/profile/get/",
+    "nsfw": "false",
+    "errorMessage": "Page was not found"
+  },
+  {
+    "site": "https://pronouny.xyz/api/users/profile/username/",
+    "nsfw": "false",
+    "errorMessage": "That user doesn't exist"
+  },
+  {
+    "site": "https://prose.astral.camp/",
+    "nsfw": "false",
+    "errorMessage": "Are you sure it was ever here?"
+  },
+  {
+    "site": "https://www.prv.pl/osoba/",
+    "nsfw": "false",
+    "errorMessage": "Użytkownik nie istnieje."
+  },
+  {
+    "site": "https://queer.pl/user/",
+    "nsfw": "false",
+    "errorMessage": "Strona nie została znaleziona"
+  },
+  {
+    "site": "https://quizlet.com/webapi/3.2/users/check-username?username=",
+    "nsfw": "false",
+    "errorMessage": "\"success\":true"
+  },
+  {
+    "site": "https://raddle.me/user/",
+    "nsfw": "false",
+    "errorMessage": "404 Not Found"
+  },
+  {
+    "site": "https://rant.li/",
+    "nsfw": "false",
+    "errorMessage": "Are you sure it was ever here?"
+  },
+  {
+    "site": "https://rarible.com/marketplace/api/v4/urls/",
+    "nsfw": "false",
+    "errorMessage": "\"success\":false"
+  },
+  {
+    "site": "https://api.redgifs.com/v1/users/",
+    "nsfw": "true",
+    "errorMessage": "\"status\":404"
+  },
+  {
+    "site": "https://refsheet.net/",
+    "nsfw": "false",
+    "errorMessage": "That's unfortunate. Where did it go?"
+  },
+  {
+    "site": "https://resumes.actorsaccess.com/",
+    "nsfw": "false",
+    "errorMessage": "File was not found on this SERVER"
+  },
+  {
+    "site": "https://revolut.me/api/web-profile/",
+    "nsfw": "false",
+    "errorMessage": "\"User not found\""
+  },
+  {
+    "site": "https://risk.ru/people/",
+    "nsfw": "false",
+    "errorMessage": "404 — Risk.ru"
+  },
+  {
+    "site": "https://robertsspaceindustries.com/community-hub/user/",
+    "nsfw": "false",
+    "errorMessage": "\"/404\",\"query"
+  },
+  {
+    "site": "https://auth.roblox.com/v1/usernames/validate?username=",
+    "nsfw": "false",
+    "errorMessage": "Username is valid"
+  },
+  {
+    "site": "https://routinehub.co/user/",
+    "nsfw": "false",
+    "errorMessage": "A community for Apple Shortcuts</title>"
+  },
+  {
+    "site": "https://ru.123rf.com/profile_",
+    "nsfw": "false",
+    "errorMessage": "<title>Фотобанк 123RF - Стоковые Фото, Векторы, Видеоролики. Подписка на Фото. Royalty Free контент<"
+  },
+  {
+    "site": "https://rubygems.org/api/v1/profiles/",
+    "nsfw": "false",
+    "errorMessage": "\"error\":\"Not Found\""
+  },
+  {
+    "site": "https://rumble.com/c/",
+    "nsfw": "false",
+    "errorMessage": "404 error, this page does not exist"
+  },
+  {
+    "site": "https://rutracker.org/forum/profile.php?mode=viewprofile&u=",
+    "nsfw": "false",
+    "errorMessage": "Пользователь не найден"
+  },
+  {
+    "site": "https://ruvoip.net/members/",
+    "nsfw": "false",
+    "errorMessage": "Error 404 - Not Found"
+  },
+  {
+    "site": "https://www.salon24.pl/u/",
+    "nsfw": "false",
+    "errorMessage": "<title>Salon24 - Blogi, wiadomości, opinie i komentarze"
+  },
+  {
+    "site": "https://scammer.info/u/",
+    "nsfw": "false",
+    "errorMessage": "The requested URL or resource could not be found"
+  },
+  {
+    "site": "https://scored.co/api/v2/user/about.json?user=",
+    "nsfw": "false",
+    "errorMessage": "\"status\":false"
+  },
+  {
+    "site": "https://en.scoutwiki.org/User:",
+    "nsfw": "false",
+    "errorMessage": "is not registered"
+  },
+  {
+    "site": "https://api.scratch.mit.edu/accounts/checkusername/",
+    "nsfw": "false",
+    "errorMessage": "\"msg\":\"valid username\""
+  },
+  {
+    "site": "https://www.scribd.com/search/query?query=",
+    "nsfw": "false",
+    "errorMessage": "\"compilationId\":null"
+  },
+  {
+    "site": "https://searchengines.guru/ru/search?keyword=&author=",
+    "nsfw": "false",
+    "errorMessage": "class=\"nothing-found\""
+  },
+  {
+    "site": "https://seneporno.com/user/",
+    "nsfw": "true",
+    "errorMessage": "Unexpected error! Please contact us and tell us more how you got to this page!"
+  },
+  {
+    "site": "https://www.sentimente.com/amp/",
+    "nsfw": "false",
+    "errorMessage": "HTTP Error code: 404. Resource not found"
+  },
+  {
+    "site": "https://www.seoclerks.com/user/",
+    "nsfw": "false",
+    "errorMessage": "<title>SEO Marketplace"
+  },
+  {
+    "site": "https://sepiasearch.org/api/v1/search/video-channels?search=%22",
+    "nsfw": "false",
+    "errorMessage": "\"data\":[]"
+  },
+  {
+    "site": "https://www.setlist.fm/user/",
+    "nsfw": "false",
+    "errorMessage": "Sorry, the page you requested doesn't exist"
+  },
+  {
+    "site": "https://www.sfd.pl/profile/",
+    "nsfw": "false",
+    "errorMessage": "Brak aktywnego profilu na forum"
+  },
+  {
+    "site": "https://www.shesfreaky.com/profile/",
+    "nsfw": "true",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://shikimori.io/",
+    "nsfw": "false",
+    "errorMessage": "class=\"error-404\""
+  },
+  {
+    "site": "https://{account}.myshopify.com",
+    "nsfw": "false",
+    "errorMessage": "Sorry, this shop is currently unavailable."
+  },
+  {
+    "site": "https://showup.tv/profile/",
+    "nsfw": "true",
+    "errorMessage": "<title>Darmowe"
+  },
+  {
+    "site": "https://www.shutterstock.com/g/",
+    "nsfw": "false",
+    "errorMessage": "Well, this is unexpected..."
+  },
+  {
+    "site": "https://www.simpleplanes.com/u/",
+    "nsfw": "false",
+    "errorMessage": "<title>SimplePlanes Airplanes</title>"
+  },
+  {
+    "site": "https://skeb.jp/@",
+    "nsfw": "false",
+    "errorMessage": "Skeb - Request Box"
+  },
+  {
+    "site": "https://slackholes.com/actor/",
+    "nsfw": "true",
+    "errorMessage": "It looks like nothing was found at this location"
+  },
+  {
+    "site": "https://smashrun.com/",
+    "nsfw": "false",
+    "errorMessage": "no Smashrunner with the username"
+  },
+  {
+    "site": "https://{account}.smugmug.com",
+    "nsfw": "false",
+    "errorMessage": "schema.org/Thing"
+  },
+  {
+    "site": "https://www.smule.com/api/profile/?handle=",
+    "nsfw": "false",
+    "errorMessage": "code\": 65"
+  },
+  {
+    "site": "https://www.snapchat.com/@",
+    "nsfw": "false",
+    "errorMessage": "NOT_FOUND"
+  },
+  {
+    "site": "https://soc.citizen4.eu/profile/",
+    "nsfw": "false",
+    "errorMessage": "Nie znaleziono"
+  },
+  {
+    "site": "https://social.bund.de/@",
+    "nsfw": "false",
+    "errorMessage": "<title>The page you are looking for isn&#39;t here."
+  },
+  {
+    "site": "https://{account}.sofurry.com",
+    "nsfw": "false",
+    "errorMessage": "SoFurry - Error | SoFurry"
+  },
+  {
+    "site": "https://solo.to/",
+    "nsfw": "false",
+    "errorMessage": "The page you're looking for isn't here."
+  },
+  {
+    "site": "https://www.soup.io/author/",
+    "nsfw": "false",
+    "errorMessage": "Soup.io - News, Sports, Entertainment, TV, Tech, Gaming"
+  },
+  {
+    "site": "https://sourceforge.net/rest/u/",
+    "nsfw": "false",
+    "errorMessage": "id=\"message-image-404\""
+  },
+  {
+    "site": "https://speakerdeck.com/",
+    "nsfw": "false",
+    "errorMessage": "User Not Found - Speaker Deck"
+  },
+  {
+    "site": "https://www.spoj.com/users/",
+    "nsfw": "false",
+    "errorMessage": "<strong>Innopolis Open 2018</strong>"
+  },
+  {
+    "site": "https://www.sporcle.com/user/",
+    "nsfw": "false",
+    "errorMessage": "This Sporcle user cannot be found."
+  },
+  {
+    "site": "https://api.sports-tracker.com/apiserver/v1/user/name/",
+    "nsfw": "false",
+    "errorMessage": "\"code\":\"404\""
+  },
+  {
+    "site": "https://api.stackexchange.com/2.3/users?order=desc&sort=name&inname=",
+    "nsfw": "false",
+    "errorMessage": "\"items\":[]"
+  },
+  {
+    "site": "https://stackshare.io/",
+    "nsfw": "false",
+    "errorMessage": "\\\"content\\\":\\\"The requested page could not be found.\\\""
+  },
+  {
+    "site": "https://api.stats.fm/api/v1/users/",
+    "nsfw": "false",
+    "errorMessage": "\"status\":404"
+  },
+  {
+    "site": "https://{account}.statuspage.io/api/v2/status.json",
+    "nsfw": "false",
+    "errorMessage": "<html><body>You are being <a href=\"https://www.statuspage.io\">redirected</a>.</body></html>"
+  },
+  {
+    "site": "https://steamcommunity.com/id/",
+    "nsfw": "false",
+    "errorMessage": "Steam Community :: Error"
+  },
+  {
+    "site": "https://www.steamgifts.com/user/",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://signup.steemit.com/api/check_username",
+    "nsfw": "false",
+    "errorMessage": "\"success\":true"
+  },
+  {
+    "site": "https://steller.co/",
+    "nsfw": "false",
+    "errorMessage": "<title></title>"
+  },
+  {
+    "site": "https://archive.storycorps.org/user/",
+    "nsfw": "false",
+    "errorMessage": "We're sorry, but the page"
+  },
+  {
+    "site": "https://api.streamelements.com/kappa/v2/channels/",
+    "nsfw": "false",
+    "errorMessage": "error"
+  },
+  {
+    "site": "https://streamlabs.com/api/v6/user/",
+    "nsfw": "false",
+    "errorMessage": "<title>Unauthorized</title>"
+  },
+  {
+    "site": "https://stripchat.com/api/front/users/checkUsername?username=",
+    "nsfw": "true",
+    "errorMessage": "[]"
+  },
+  {
+    "site": "https://subscribestar.adult/",
+    "nsfw": "true",
+    "errorMessage": "WE ARE SORRY, THE PAGE YOU REQUESTED CANNOT BE FOUND"
+  },
+  {
+    "site": "https://substack.com/api/v1/user/",
+    "nsfw": "false",
+    "errorMessage": "\"error\":\"profile not found\""
+  },
+  {
+    "site": "https://sukebei.nyaa.si/user/",
+    "nsfw": "true",
+    "errorMessage": "404 Not Found"
+  },
+  {
+    "site": "https://suzuri.jp/",
+    "nsfw": "false",
+    "errorMessage": "Push Space-key"
+  },
+  {
+    "site": "https://szmer.info/u/",
+    "nsfw": "false",
+    "errorMessage": "Code: Couldn't find that username or email."
+  },
+  {
+    "site": "https://www.tabletoptournaments.net/eu/player/",
+    "nsfw": "false",
+    "errorMessage": "No player with the nickname"
+  },
+  {
+    "site": "https://tamtam.chat/",
+    "nsfw": "false",
+    "errorMessage": "ТамТам</title>"
+  },
+  {
+    "site": "https://tanuki.pl/profil/",
+    "nsfw": "false",
+    "errorMessage": "Nie ma takiego użytkownika"
+  },
+  {
+    "site": "https://account.tapitag.co/tapitag/api/v1/",
+    "nsfw": "false",
+    "errorMessage": "The rf number is not valid"
+  },
+  {
+    "site": "https://api.tappy.tech/api/profile/username/",
+    "nsfw": "false",
+    "errorMessage": "Profile of username Not Found"
+  },
+  {
+    "site": "https://www.taringa.net/",
+    "nsfw": "false",
+    "errorMessage": "Colectiva en Taringa!</title>"
+  },
+  {
+    "site": "https://archive.org/wayback/available?url=https://www.taringa.net/",
+    "nsfw": "false",
+    "errorMessage": "\"archived_snapshots\": {}"
+  },
+  {
+    "site": "https://www.taskrabbit.com/profile/",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://teamtreehouse.com/",
+    "nsfw": "false",
+    "errorMessage": "Oops, Something went missing"
+  },
+  {
+    "site": "https://commerce.teespring.com/v1/stores?slug=",
+    "nsfw": "false",
+    "errorMessage": "{\"errors\":{\"store\":[\"not found\"]}}"
+  },
+  {
+    "site": "https://user.teknik.io/",
+    "nsfw": "false",
+    "errorMessage": "The user does not exist"
+  },
+  {
+    "site": "https://teletype.in/@",
+    "nsfw": "false",
+    "errorMessage": "class=\"error\""
+  },
+  {
+    "site": "https://api.tellonym.me/profiles/name/",
+    "nsfw": "false",
+    "errorMessage": "\"code\":\"NOT_FOUND\""
+  },
+  {
+    "site": "https://ch.tetr.io/api/users/",
+    "nsfw": "false",
+    "errorMessage": "\"success\":false"
+  },
+  {
+    "site": "https://www.tf2items.com/id/",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://www.thegatewaypundit.com/author/",
+    "nsfw": "false",
+    "errorMessage": "<title>The Gateway Pundit * Conservative news and commentary"
+  },
+  {
+    "site": "https://www.theguardian.com/profile/",
+    "nsfw": "false",
+    "errorMessage": "<title>Page Not Found | The Guardian</title>"
+  },
+  {
+    "site": "https://www.thetattooforum.com/members/",
+    "nsfw": "false",
+    "errorMessage": "We’re sorry"
+  },
+  {
+    "site": "https://thoughts.com/members/",
+    "nsfw": "false",
+    "errorMessage": "<title>Page not found"
+  },
+  {
+    "site": "https://www.threads.com/@",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://www.tiktok.com/oembed?url=https://www.tiktok.com/@",
+    "nsfw": "false",
+    "errorMessage": "\"code\":400"
+  },
+  {
+    "site": "https://tilde.zone/api/v1/accounts/lookup?acct=",
+    "nsfw": "false",
+    "errorMessage": "Record not found"
+  },
+  {
+    "site": "https://tinder.com/@",
+    "nsfw": "false",
+    "errorMessage": "Tinder | Dating, Make Friends &amp; Meet New People"
+  },
+  {
+    "site": "https://www.tindie.com/accounts/check_username/",
+    "nsfw": "false",
+    "errorMessage": "\"valid\": true"
+  },
+  {
+    "site": "https://www.tipeeestream.com/v3.0/pages/",
+    "nsfw": "false",
+    "errorMessage": "\"message\":\"Not found\""
+  },
+  {
+    "site": "https://tooting.ch/api/v1/accounts/lookup?acct=",
+    "nsfw": "false",
+    "errorMessage": "Record not found"
+  },
+  {
+    "site": "https://api.topcoder.com/v5/members/",
+    "nsfw": "false",
+    "errorMessage": "\"message\":\"Member with handle:"
+  },
+  {
+    "site": "https://toyhou.se/",
+    "nsfw": "false",
+    "errorMessage": "We can't find that page!"
+  },
+  {
+    "site": "https://www.tripadvisor.com/Profile/",
+    "nsfw": "false",
+    "errorMessage": "<div class=\"error404"
+  },
+  {
+    "site": "https://truckersmp.com/user/search?search=",
+    "nsfw": "false",
+    "errorMessage": "<h4>Could not find any member using these credentials</h4>"
+  },
+  {
+    "site": "https://truckersmp.ru/",
+    "nsfw": "false",
+    "errorMessage": "class=\"b-handler-error-404\""
+  },
+  {
+    "site": "https://truthsocial.com/api/v1/accounts/lookup?acct=",
+    "nsfw": "false",
+    "errorMessage": "\"error\":\"Record not found\""
+  },
+  {
+    "site": "https://tryst.link/escort/",
+    "nsfw": "true",
+    "errorMessage": "<title>Page not found"
+  },
+  {
+    "site": "https://www.tumblr.com/",
+    "nsfw": "false",
+    "errorMessage": "\"status\":404"
+  },
+  {
+    "site": "https://www.tunefind.com/api-request/account/profile?userName=",
+    "nsfw": "false",
+    "errorMessage": "\"code\":\"not_found\""
+  },
+  {
+    "site": "https://tweetapus.tiag.workers.dev/@",
+    "nsfw": "false",
+    "errorMessage": "\"error\": \"User not found\""
+  },
+  {
+    "site": "https://frontendapi.twitcasting.tv/users/",
+    "nsfw": "false",
+    "errorMessage": "\"message\":\"User Not Found\""
+  },
+  {
+    "site": "https://twitchtracker.com/",
+    "nsfw": "false",
+    "errorMessage": "<title>404 Page Not Found"
+  },
+  {
+    "site": "http://archive.org/wayback/available?url=https://twitter.com/",
+    "nsfw": "false",
+    "errorMessage": "\"archived_snapshots\": {}"
+  },
+  {
+    "site": "https://forumserver.twoplustwo.com/ajax.php?do=usersearch",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://twpro.jp/",
+    "nsfw": "false",
+    "errorMessage": ",404,\"/"
+  },
+  {
+    "site": "https://www.udemy.com/user/",
+    "nsfw": "false",
+    "errorMessage": "<title>Online Courses - Learn Anything, On Your Schedule | Udemy</title>"
+  },
+  {
+    "site": "https://uefconnect.uef.fi/en/",
+    "nsfw": "false",
+    "errorMessage": "<title>Page not found - UEFConnect</title>"
+  },
+  {
+    "site": "http://ultrasdiary.pl/u/",
+    "nsfw": "false",
+    "errorMessage": "Ile masz wyjazdów?"
+  },
+  {
+    "site": "https://unlistedvideos.com/search.php?user=",
+    "nsfw": "false",
+    "errorMessage": "content=\"\"/>"
+  },
+  {
+    "site": "https://untappd.com/user/",
+    "nsfw": "false",
+    "errorMessage": "class=\"search_404\""
+  },
+  {
+    "site": "https://usa.life/",
+    "nsfw": "false",
+    "errorMessage": "Sorry, page not found"
+  },
+  {
+    "site": "https://utip.io/creator/profile/",
+    "nsfw": "false",
+    "errorMessage": "Not a valid web service key"
+  },
+  {
+    "site": "https://{account}.uwu.ai/",
+    "nsfw": "false",
+    "errorMessage": "Sorry, the requested page could not be found."
+  },
+  {
+    "site": "https://uwumarket.us/collections/",
+    "nsfw": "false",
+    "errorMessage": "Page not found"
+  },
+  {
+    "site": "https://vapenews.ru/profile/",
+    "nsfw": "false",
+    "errorMessage": "<title>404</title>"
+  },
+  {
+    "site": "https://account.venmo.com/u/",
+    "nsfw": "false",
+    "errorMessage": "Sorry, the page you requested does not exist!"
+  },
+  {
+    "site": "https://vero.co/",
+    "nsfw": "false",
+    "errorMessage": "<h3>Not Found</h3>"
+  },
+  {
+    "site": "https://www.vibilagare.se/users/",
+    "nsfw": "false",
+    "errorMessage": "Sidan hittades inte |"
+  },
+  {
+    "site": "https://www.viewbug.com/member/",
+    "nsfw": "false",
+    "errorMessage": "id=\"missing-this\""
+  },
+  {
+    "site": "https://vimeo.com/",
+    "nsfw": "false",
+    "errorMessage": "VimeUhOh"
+  },
+  {
+    "site": "https://vine.co/api/users/profiles/vanity/",
+    "nsfw": "false",
+    "errorMessage": "That record does not exist"
+  },
+  {
+    "site": "https://{account}.vip-blog.com/",
+    "nsfw": "false",
+    "errorMessage": "Blog inexistant"
+  },
+  {
+    "site": "https://www.virustotal.com/ui/users/",
+    "nsfw": "false",
+    "errorMessage": "\"code\": \"NotFoundError\""
+  },
+  {
+    "site": "https://my.visnesscard.com/Home/GetCard/",
+    "nsfw": "false",
+    "errorMessage": "card_id\": 0"
+  },
+  {
+    "site": "https://api.vivino.com/users/",
+    "nsfw": "false",
+    "errorMessage": "\"error\":{\"message\":\"Record not found\"}"
+  },
+  {
+    "site": "https://vkl.world/api/v1/accounts/lookup?acct=",
+    "nsfw": "false",
+    "errorMessage": "Record not found"
+  },
+  {
+    "site": "https://vmst.io/api/v1/accounts/lookup?acct=",
+    "nsfw": "false",
+    "errorMessage": "Record not found"
+  },
+  {
+    "site": "https://voice123.com/api/providers/search/",
+    "nsfw": "false",
+    "errorMessage": "[]"
+  },
+  {
+    "site": "https://www.voices.com/profile/",
+    "nsfw": "false",
+    "errorMessage": "Try going back to the previous page or see below for more options"
+  },
+  {
+    "site": "https://vsetop.org/user/",
+    "nsfw": "false",
+    "errorMessage": "<p>Пользователь с таким именем не найден.</p>"
+  },
+  {
+    "site": "https://pathfinder-api.kai.w3spaces.com/public-profile-api/",
+    "nsfw": "false",
+    "errorMessage": "\"message\":\"Profile does not exists or not visible\""
+  },
+  {
+    "site": "https://wakatime.com/api/v1/users/",
+    "nsfw": "false",
+    "errorMessage": "\"error\": \"Not found.\""
+  },
+  {
+    "site": "https://warmerise.com/profile/",
+    "nsfw": "false",
+    "errorMessage": "<h2>Page Not Found"
+  },
+  {
+    "site": "https://www.warriorforum.com/members/",
+    "nsfw": "false",
+    "errorMessage": "Oops | Warrior Forum -"
+  },
+  {
+    "site": "https://watchmemore.com/",
+    "nsfw": "true",
+    "errorMessage": "\"Account not exists"
+  },
+  {
+    "site": "https://watchmyfeed.com/",
+    "nsfw": "true",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://www.wattpad.com/api/v3/users/",
+    "nsfw": "false",
+    "errorMessage": "\"error_code\":"
+  },
+  {
+    "site": "https://waytohey.com/",
+    "nsfw": "false",
+    "errorMessage": "Unfortunately, this page doesn&#039;t exist."
+  },
+  {
+    "site": "https://www.weasyl.com/~",
+    "nsfw": "false",
+    "errorMessage": "This user doesn't seem to be in our database."
+  },
+  {
+    "site": "https://www.weblancer.net/users/",
+    "nsfw": "false",
+    "errorMessage": "\"page\":\"/404\""
+  },
+  {
+    "site": "https://hosted.weblate.org/user/",
+    "nsfw": "false",
+    "errorMessage": "<h2>Page Not Found</h2>"
+  },
+  {
+    "site": "https://{account}.weebly.com/",
+    "nsfw": "false",
+    "errorMessage": "<title>404 - Page Not Found"
+  },
+  {
+    "site": "https://wego.social/",
+    "nsfw": "false",
+    "errorMessage": "Sorry, page not found!"
+  },
+  {
+    "site": "https://weheartit.com/",
+    "nsfw": "false",
+    "errorMessage": " (404)</title>"
+  },
+  {
+    "site": "https://weibo.com/ajax/profile/info?custom=",
+    "nsfw": "false",
+    "errorMessage": "<h2>400 Bad Request</h2>"
+  },
+  {
+    "site": "https://wepresent.wetransfer.com/artists/",
+    "nsfw": "false",
+    "errorMessage": "text-display-4\">404 error"
+  },
+  {
+    "site": "https://www.wikidot.com/user:info/",
+    "nsfw": "false",
+    "errorMessage": "<div class=\"error-block\">User does not exist.</div>"
+  },
+  {
+    "site": "https://wikimapia.org/user/register/?check=username&value=",
+    "nsfw": "false",
+    "errorMessage": "\"ok\":true"
+  },
+  {
+    "site": "https://wimkin.com/",
+    "nsfw": "false",
+    "errorMessage": " The page you are looking for cannot be found."
+  },
+  {
+    "site": "https://www.wireclub.com/users/",
+    "nsfw": "false",
+    "errorMessage": "People - Wireclub"
+  },
+  {
+    "site": "https://www.wishlistr.com/sign-up/?rs=checkUserName&rsargs[]=",
+    "nsfw": "false",
+    "errorMessage": "+:var res = parseInt(0);"
+  },
+  {
+    "site": "https://www.wordnik.com/users/",
+    "nsfw": "false",
+    "errorMessage": "Wordnik: Page Not Found"
+  },
+  {
+    "site": "https://public-api.wordpress.com/rest/v1.1/sites/",
+    "nsfw": "false",
+    "errorMessage": "\"error\":\"unknown_blog\""
+  },
+  {
+    "site": "https://login.wordpress.org/wp-json/wporg/v1/username-available/",
+    "nsfw": "false",
+    "errorMessage": "\"available\":true"
+  },
+  {
+    "site": "https://www.wowhead.com/user=",
+    "nsfw": "false",
+    "errorMessage": "Error - Wowhead"
+  },
+  {
+    "site": "https://wykop.pl/ludzie/",
+    "nsfw": "false",
+    "errorMessage": "Wystąpił błąd 404."
+  },
+  {
+    "site": "https://api.x.com/i/users/username_available.json?username=",
+    "nsfw": "false",
+    "errorMessage": "\"reason\":\"available\""
+  },
+  {
+    "site": "https://xakep.ru/author/",
+    "nsfw": "false",
+    "errorMessage": "Страница не найдена"
+  },
+  {
+    "site": "https://{account}.xanga.com/",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://www.xboxgamertag.com/search/",
+    "nsfw": "false",
+    "errorMessage": "Gamertag doesn't exist"
+  },
+  {
+    "site": "https://xhamster.com/users/",
+    "nsfw": "true",
+    "errorMessage": "User not found</title>"
+  },
+  {
+    "site": "https://www.xing.com/profile/",
+    "nsfw": "false",
+    "errorMessage": "404 Not Found | XING"
+  },
+  {
+    "site": "https://www.xnxx.com/mobile/profile/",
+    "nsfw": "true",
+    "errorMessage": "<title>Bad request"
+  },
+  {
+    "site": "https://www.xvideos.com/profiles/",
+    "nsfw": "true",
+    "errorMessage": "\"message\":\"Unknown user\""
+  },
+  {
+    "site": "https://auctions.yahoo.co.jp/follow/list/",
+    "nsfw": "false",
+    "errorMessage": "Yahoo! JAPAN IDが無効です。"
+  },
+  {
+    "site": "https://yapishu.net/user/",
+    "nsfw": "false",
+    "errorMessage": "Not Found (#404)"
+  },
+  {
+    "site": "https://www.yazawaj.com/profile/",
+    "nsfw": "false",
+    "errorMessage": "<title>nodata"
+  },
+  {
+    "site": "https://api.yeswehack.com/hunters/",
+    "nsfw": "false",
+    "errorMessage": "\"code\":404"
+  },
+  {
+    "site": "https://api.younow.com/php/api/broadcast/info/user=",
+    "nsfw": "false",
+    "errorMessage": "\"errorMsg\":\"No users found\""
+  },
+  {
+    "site": "https://youpic.com/photographer/",
+    "nsfw": "false",
+    "errorMessage": "<title>YouPic — Not Found</title>"
+  },
+  {
+    "site": "https://www.youtube.com/c/",
+    "nsfw": "false",
+    "errorMessage": "<title>404 Not Found"
+  },
+  {
+    "site": "https://www.youtube.com/user/",
+    "nsfw": "false",
+    "errorMessage": "<title>404 Not Found"
+  },
+  {
+    "site": "https://mini.zbiornik.com/",
+    "nsfw": "true",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://zenn.dev/",
+    "nsfw": "false",
+    "errorMessage": "<div class=\"ErrorContent_status__2Ykoq\">404</div>"
+  },
+  {
+    "site": "https://gw-napi.zepeto.io/profiles/",
+    "nsfw": "false",
+    "errorMessage": "errorCode\":"
+  },
+  {
+    "site": "https://api.zhihu.com/books/people/",
+    "nsfw": "false",
+    "errorMessage": "\"name\": \"NotFoundException\""
+  },
+  {
+    "site": "https://www.zillow.com/profile/",
+    "nsfw": "false",
+    "errorMessage": ""
+  },
+  {
+    "site": "https://zmarsa.com/uzytkownik/",
+    "nsfw": "true",
+    "errorMessage": "<title>Error 404 - zMarsa.com<"
+  },
+  {
+    "site": "https://znanija.com/graphql/ru?operationName=NickAvailability&query=query%20NickAvailability%28%24nick%3AString%21%29%7BnickAvailability%28nick%3A%24nick%29%7BisAvailable%7D%7D&variables=%7B%22nick%22%3A%22",
+    "nsfw": "false",
+    "errorMessage": "\"isAvailable\":true"
+  },
+  {
+    "site": "https://www.zomato.com/",
+    "nsfw": "false",
+    "errorMessage": "This is a 404 page and we think it's fairly clear"
+  },
+  {
+    "site": "https://www.zoomit.ir/user/",
+    "nsfw": "false",
+    "errorMessage": "<title>خطای ۴۰۴ - صفحه یافت نشد</title>"
+  },
+  {
+    "site": "https://topwar.ru/user/",
+    "nsfw": "false",
+    "errorMessage": "class=\"error-container\""
+  },
+  {
+    "site": "https://chatovka.net/search?user_nick=+",
+    "nsfw": "false",
+    "errorMessage": "По Вашему запросу люди не найдены."
   }
 ]
