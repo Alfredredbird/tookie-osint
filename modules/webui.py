@@ -35,7 +35,7 @@ def detect_ui_language():
 app = Flask(
     __name__,
     template_folder="WebUI",
-    static_folder="WebUI",
+    static_folder="WebUI/static",
     static_url_path="/static",
 )
 
